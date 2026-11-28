@@ -1,131 +1,2848 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Camera Lite Test</title>
+  <meta charset="UTF-8" />
+  <title>Outlet Batch Audit - V14</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 
-<style>
-body {
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-    padding: 16px;
-    text-align: center;
-}
-video, canvas {
-    width: 100%;
-    max-width: 480px;
-    border-radius: 12px;
-    background: #111;
-}
-button {
-    background: #2563eb;
-    color: white;
-    padding: 14px 20px;
-    border: none;
-    border-radius: 8px;
-    margin: 8px;
-    font-size: 16px;
-}
-#status {
-    padding: 12px;
-    font-size: 14px;
-}
-</style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    html {
+      font-size: 22px;
+      height: 100%;
+      width: 100%;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 14px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #f0f2f5;
+      overflow-x: hidden;
+      color: #111827;
+    }
+
+    body.modal-open {
+      position: fixed;
+      width: 100%;
+      overflow: hidden;
+    }
+
+  .container {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto 20px;
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 22px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.14);
+    }
+
+    h2 {
+      font-size: 1.95rem;
+      margin: 0 0 12px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.18;
+      color: #0f172a;
+    }
+
+    h3 {
+      font-size: 1.45rem;
+      margin: 22px 0 12px;
+      border-left: 6px solid #0066cc;
+      padding-left: 12px;
+      line-height: 1.25;
+      color: #0f172a;
+    }
+
+    h4 {
+      margin: 0 0 10px;
+      font-size: 1.18rem;
+      line-height: 1.25;
+      color: #0f172a;
+    }
+
+    label {
+      display: block;
+      margin-top: 8px;
+      font-weight: 850;
+      color: #111827;
+    }
+
+    select,
+    input,
+    textarea,
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 10px 0;
+      border: 2px solid #aab1bb;
+      border-radius: 16px;
+      font-size: 1.14rem;
+      background: #f9fafb;
+      font-weight: 800;
+      line-height: 1.25;
+      min-height: 68px;
+    }
+
+    select { appearance: auto; }
+
+    input[readonly],
+    textarea[readonly] { background: #eef2f7; }
+
+    textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    button {
+      background: #0066cc;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0,102,204,0.28);
+      min-height: 70px;
+    }
+
+    button:hover { background: #004999; }
+    button:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+
+  .btn-secondary { background: #64748b; }
+  .btn-success { background: #16a34a; }
+  .btn-danger { background: #dc2626; }
+  .btn-info { background: #0891b2; }
+  .btn-warning { background: #f59e0b; color: #111827; }
+  .btn-warning:hover { background: #d97706; }
+  .btn-light {
+      background: #e2e8f0;
+      color: #0f172a;
+      box-shadow: none;
+      border: 2px solid #cbd5e1;
+    }
+
+  .top-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+    }
+
+  .top-controls .full { grid-column: 1 / -1; }
+
+  .user-box {
+      background: #f8fafc;
+      border: 2px solid #dbeafe;
+      border-radius: 16px;
+      padding: 16px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+  .user-box span {
+      flex: 1 1 230px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+  .user-box button {
+      width: auto;
+      padding: 10px 12px;
+      margin: 0;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+  .summary-box {
+      font-size: 1.08rem;
+      margin-top: 10px;
+      background: #ecfdf5;
+      border: 2px solid #22c55e;
+      color: #14532d;
+      padding: 12px;
+      border-radius: 16px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+
+  .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+  .kpi-card {
+      background: #ffffff;
+      border: 3px solid #bfdbfe;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    }
+
+  .kpi-label {
+      font-size: 1rem;
+      font-weight: 950;
+      color: #334155;
+      line-height: 1.25;
+    }
+
+  .kpi-value {
+      display: block;
+      margin-top: 6px;
+      font-size: 2.2rem;
+      font-weight: 1000;
+      color: #0066cc;
+      line-height: 1;
+    }
+
+    html.phone-ui .kpi-grid {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 14px !important;
+    }
+
+    html.phone-ui .kpi-card {
+      padding: 20px 14px !important;
+      border-radius: 20px !important;
+    }
+
+    html.phone-ui .kpi-label {
+      font-size: 1.08rem !important;
+    }
+
+    html.phone-ui .kpi-value {
+      font-size: 2.75rem !important;
+    }
+
+  .debug-box {
+      margin-top: 10px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      color: #334155;
+      padding: 12px;
+      border-radius: 16px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      white-space: pre-wrap;
+      display: none;
+      overflow-x: auto;
+    }
+
+  .legend-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-weight: 900;
+    }
+
+  .legend-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+    }
+
+  .legend-dot {
+      width: 16px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+      flex: 0 0 auto;
+    }
+
+  .map-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+  .map-toolbar button { margin: 0; }
+
+  .map-shell {
+      border-radius: 18px;
+      border: 3px solid #0066cc;
+      overflow: hidden;
+      margin: 10px 0 14px;
+      background: #e6f0ff;
+      position: relative;
+      width: 100%;
+    }
+
+    #map {
+      height: 185px;
+      width: 100%;
+      transition: height 0.18s ease;
+      background: #e6f0ff;
+    }
+
+  .map-expanded #map { height: 440px; }
+
+  .shop-card {
+      background: #f0f8ff;
+      padding: 16px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      border: 2px solid #cce5ff;
+      width: 100%;
+    }
+
+  .shop-card.verified {
+      background: #e6f7e6;
+      border-color: #22c55e;
+    }
+
+  .shop-card.closed {
+      background: #fff1f2;
+      border-color: #ef4444;
+    }
+
+  .shop-card.reverify {
+      background: #e6f7e6;
+      border-color: #22c55e;
+    }
+
+  .shop-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 1.08rem;
+      color: #374151;
+      font-weight: 800;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+  .pill {
+      display: inline-block;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 900;
+      background: #eef3ff;
+      color: #004999;
+      margin-top: 8px;
+      margin-right: 8px;
+      line-height: 1.2;
+    }
+
+  .pill-green { background: #dcfce7; color: #166534; }
+  .pill-red { background: #fee2e2; color: #991b1b; }
+  .pill-blue { background: #dbeafe; color: #1d4ed8; }
+  .pill-amber { background: #ffedd5; color: #9a3412; }
+
+    #formModal,
+    #loginModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 1000;
+      padding: 14px;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #loginModal { z-index: 1500; }
+
+    #formBox,
+    #loginBox {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 22px;
+      max-width: 860px;
+      margin: 0 auto 60px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    }
+
+    #loginBox {
+      max-width: 560px;
+      margin-top: 70px;
+    }
+
+  .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+  .radio-group label {
+      flex: 1 0 30%;
+      background: #f1f5f9;
+      padding: 14px;
+      border-radius: 30px;
+      text-align: center;
+      font-weight: 900;
+      border: 2px solid transparent;
+      margin: 0;
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+  .radio-group input { display: none; }
+  .radio-group input:checked + label {
+      background: #0066cc;
+      color: #ffffff;
+      border-color: #004999;
+    }
+
+  .camera-block {
+      margin: 18px 0;
+      padding: 16px;
+      background: #e6f7ff;
+      border-radius: 18px;
+      border: 3px dashed #0066cc;
+    }
+
+  .preview {
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 3px solid #dddddd;
+      margin: 12px 0;
+      display: none;
+      background: #ffffff;
+    }
+
+  .camera-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #111827;
+      color: #ffffff;
+      border: none;
+      border-radius: 16px;
+      padding: 14px;
+      width: 100%;
+    }
+
+  .hidden-file { display: none; }
+  .hidden { display: none !important; }
+
+  .note-box {
+      background: #fff7cc;
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 14px;
+      font-weight: 900;
+      color: #713f12;
+      margin: 10px 0 6px;
+      line-height: 1.35;
+    }
+
+
+
+  .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+      font-weight: 950;
+      line-height: 1.35;
+    }
+
+  .checkbox-line input {
+      width: 30px;
+      min-height: 30px;
+      margin: 0;
+      padding: 0;
+      flex: 0 0 30px;
+    }
+
+  .changed-number-box {
+      display: none;
+      background: #fff7cc;
+      border: 2px solid #facc15;
+      border-radius: 16px;
+      padding: 14px;
+      margin: 10px 0;
+      font-weight: 900;
+      color: #713f12;
+      line-height: 1.35;
+    }
+
+  .success-box {
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 900;
+      display: none;
+      line-height: 1.35;
+    }
+
+  .error-msg {
+      display: none;
+      color: #991b1b;
+      font-weight: 900;
+      font-size: 1rem;
+      margin: 10px 0;
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid #fecaca;
+      line-height: 1.35;
+    }
+
+  .field-error {
+      outline: 4px solid rgba(220,38,38,0.35);
+      border-color: #dc2626 !important;
+      background: #fff3f5 !important;
+    }
+
+    /* Blur removed: backdrop-filter is costly on low-memory phones while the camera is open. */
+    #loading,
+    #uploadOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.88);
+      z-index: 2400;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #uploadOverlay { z-index: 2500; }
+
+    #successOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2700;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at top, rgba(219,234,254,0.96), rgba(15,23,42,0.72));
+    }
+
+  .graffiti-card {
+      width: min(560px, 94vw);
+      background: #ffffff;
+      border: 5px solid #111827;
+      border-radius: 30px;
+      padding: 26px 20px 22px;
+      text-align: center;
+      box-shadow: 9px 9px 0 #111827, 0 18px 40px rgba(0,0,0,0.32);
+      position: relative;
+      overflow: hidden;
+    }
+
+  .graffiti-card:before,
+  .graffiti-card:after {
+      content: '';
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      opacity: 0.18;
+      z-index: 0;
+    }
+
+  .graffiti-card:before { background: #22c55e; left: -44px; top: -44px; }
+  .graffiti-card:after { background: #0066cc; right: -42px; bottom: -54px; }
+
+  .graffiti-spray {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle, rgba(34,197,94,0.8) 0 4px, transparent 5px),
+        radial-gradient(circle, rgba(0,102,204,0.7) 0 3px, transparent 4px),
+        radial-gradient(circle, rgba(250,204,21,0.8) 0 3px, transparent 4px);
+      background-size: 56px 52px, 68px 60px, 74px 70px;
+      background-position: 8px 12px, 28px 30px, 48px 6px;
+      opacity: 0.2;
+      z-index: 0;
+      animation: sprayPulse 0.9s ease-in-out infinite alternate;
+    }
+
+  .graffiti-title {
+      position: relative;
+      z-index: 1;
+      font-size: 3.4rem;
+      line-height: 0.95;
+      font-weight: 1000;
+      letter-spacing: 1px;
+      color: #16a34a;
+      transform: rotate(-2deg);
+      text-shadow:
+        3px 3px 0 #ffffff,
+        6px 6px 0 #111827,
+        -2px -2px 0 #facc15;
+      margin: 4px 0 12px;
+      animation: graffitiPop 0.46s cubic-bezier(.2,1.4,.4,1) both;
+    }
+
+  .graffiti-sub {
+      position: relative;
+      z-index: 1;
+      font-size: 1.24rem;
+      line-height: 1.35;
+      color: #0f172a;
+      font-weight: 900;
+      margin: 8px 0 18px;
+    }
+
+  .graffiti-check {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      background: #dcfce7;
+      border: 5px solid #16a34a;
+      color: #16a34a;
+      font-size: 3rem;
+      font-weight: 1000;
+      box-shadow: 5px 5px 0 #111827;
+      animation: checkBounce 0.65s ease both;
+    }
+
+  .graffiti-card button {
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
+    }
+
+    @keyframes graffitiPop {
+      0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+
+    @keyframes checkBounce {
+      0% { transform: scale(0.3); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes sprayPulse {
+      from { transform: scale(1); opacity: 0.15; }
+      to { transform: scale(1.03); opacity: 0.26; }
+    }
+
+  .progress-card {
+      width: min(520px, 92vw);
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 22px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+      border: 3px solid #dbeafe;
+      text-align: center;
+    }
+
+  .loader-road {
+      height: 118px;
+      margin: 4px 0 8px;
+      border-radius: 18px;
+      background:
+        linear-gradient(180deg, #eff6ff 0%, #dbeafe 34%, #f8fafc 35%, #f8fafc 84%, #e2e8f0 85%, #f1f5f9 100%);
+      border: 2px solid #bfdbfe;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 -18px 22px rgba(148,163,184,0.16);
+    }
+
+  .loader-road:before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 24px;
+      height: 2px;
+      background: rgba(203,213,225,0.92);
+    }
+
+  .loader-road:after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 53px;
+      height: 5px;
+      background: repeating-linear-gradient(90deg, #cbd5e1 0 34px, transparent 34px 64px);
+      animation: roadMove 0.8s linear infinite;
+      opacity: 0.95;
+      border-radius: 999px;
+    }
+
+  .loader-character {
+      position: absolute;
+      left: 50%;
+      bottom: 11px;
+      font-size: 4rem;
+      transform: translateX(-50%);
+      animation: bikeBounce 0.65s ease-in-out infinite;
+      z-index: 2;
+      filter: drop-shadow(0 3px 2px rgba(0,0,0,0.25));
+    }
+
+  .loader-percent {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #0066cc;
+      line-height: 1;
+      margin-top: 8px;
+    }
+
+  .loader-title {
+      font-size: 1.25rem;
+      font-weight: 950;
+      color: #0f172a;
+      margin-top: 8px;
+      line-height: 1.3;
+    }
+
+  .loader-sub {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 6px;
+      line-height: 1.35;
+    }
+
+  .progress-track {
+      width: 100%;
+      height: 22px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 14px;
+      border: 2px solid #cbd5e1;
+    }
+
+  .progress-fill {
+      height: 100%;
+      width: 1%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0066cc, #16a34a);
+      transition: width 0.22s ease;
+    }
+
+    @keyframes bikeBounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-8px); }
+    }
+
+    @keyframes roadMove {
+      from { background-position: 0 0; }
+      to { background-position: -48px 0; }
+    }
+
+
+
+    .geofence-ok {
+      display: none;
+      background: #dcfce7;
+      border: 2px solid #22c55e;
+      color: #14532d;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0;
+      font-weight: 900;
+      line-height: 1.35;
+    }
+
+
+    .geofence-reverify {
+      display: none;
+      background: #dcfce7;
+      border: 3px solid #22c55e;
+      color: #14532d;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 10px 0;
+      font-weight: 950;
+      line-height: 1.4;
+    }
+
+    html.phone-ui {
+      font-size: 26px !important;
+      -webkit-text-size-adjust: 100% !important;
+      text-size-adjust: 100% !important;
+    }
+
+    html.phone-ui,
+    html.phone-ui body {
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+
+    html.phone-ui body {
+      padding: 10px !important;
+      background: #f0f2f5 !important;
+    }
+
+    html.phone-ui .container {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 0 20px !important;
+      padding: 22px !important;
+      border-radius: 20px !important;
+    }
+
+    html.phone-ui h2 {
+      font-size: 1.95rem !important;
+      line-height: 1.16 !important;
+      margin-bottom: 14px !important;
+    }
+
+    html.phone-ui h3 {
+      font-size: 1.48rem !important;
+      line-height: 1.22 !important;
+      margin: 22px 0 12px !important;
+    }
+
+    html.phone-ui h4,
+    html.phone-ui label,
+    html.phone-ui .summary-box,
+    html.phone-ui .note-box,
+    html.phone-ui .error-msg,
+    html.phone-ui .success-box,
+    html.phone-ui .pill,
+    html.phone-ui .legend-pill {
+      font-size: 1.18rem !important;
+      line-height: 1.35 !important;
+    }
+
+    html.phone-ui select,
+    html.phone-ui input,
+    html.phone-ui textarea,
+    html.phone-ui button {
+      font-size: 1.22rem !important;
+      min-height: 82px !important;
+      padding: 22px !important;
+      border-radius: 18px !important;
+      line-height: 1.25 !important;
+    }
+
+    html.phone-ui button {
+      font-weight: 950 !important;
+    }
+
+    html.phone-ui .top-controls,
+    html.phone-ui .map-toolbar,
+    html.phone-ui .shop-meta {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      gap: 12px !important;
+    }
+
+    html.phone-ui .user-box {
+      display: block !important;
+      padding: 14px !important;
+    }
+
+    html.phone-ui .user-box button {
+      width: 100% !important;
+      margin-top: 10px !important;
+      min-height: 76px !important;
+    }
+
+    html.phone-ui .shop-card {
+      padding: 22px !important;
+      border-radius: 18px !important;
+      margin-bottom: 14px !important;
+    }
+
+    html.phone-ui .shop-card strong {
+      display: block !important;
+      font-size: 1.36rem !important;
+      line-height: 1.25 !important;
+      margin-bottom: 6px !important;
+    }
+
+    html.phone-ui #map {
+      height: 320px !important;
+    }
+
+    html.phone-ui .map-expanded #map {
+      height: 620px !important;
+    }
+
+    html.phone-ui #formModal,
+    html.phone-ui #loginModal {
+      padding: 8px !important;
+    }
+
+    html.phone-ui #formBox,
+    html.phone-ui #loginBox {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 0 50px !important;
+      padding: 24px !important;
+      border-radius: 24px !important;
+    }
+
+    html.phone-ui #loginBox {
+      margin-top: 8px !important;
+    }
+
+    html.phone-ui .radio-group {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 12px !important;
+    }
+
+    html.phone-ui .radio-group label {
+      min-height: 78px !important;
+      padding: 18px !important;
+      font-size: 1.16rem !important;
+    }
+
+    html.phone-ui .camera-block {
+      padding: 16px !important;
+      border-radius: 18px !important;
+    }
+
+    html.phone-ui .preview {
+      max-height: 420px !important;
+    }
+
+    html.phone-ui .progress-card {
+      width: 96vw !important;
+      max-width: 96vw !important;
+      padding: 20px !important;
+      border-radius: 24px !important;
+    }
+
+    html.phone-ui .loader-road {
+      height: 140px !important;
+    }
+
+    html.phone-ui .loader-character {
+      font-size: 5rem !important;
+      left: 50% !important;
+      bottom: 16px !important;
+    }
+
+    html.phone-ui .loader-percent {
+      font-size: 3.3rem !important;
+    }
+
+    html.phone-ui .graffiti-card {
+      width: 96vw !important;
+      padding: 28px 20px 24px !important;
+      border-radius: 30px !important;
+    }
+
+    html.phone-ui .graffiti-title {
+      font-size: 3.8rem !important;
+    }
+
+    html.phone-ui .graffiti-sub {
+      font-size: 1.28rem !important;
+    }
+
+    @media (max-device-width: 390px) {
+      html.phone-ui { font-size: 24px !important; }
+      html.phone-ui select,
+      html.phone-ui input,
+      html.phone-ui textarea,
+      html.phone-ui button { min-height: 78px !important; }
+    }
+
+
+    @media (max-width: 760px) {
+      body { padding: 12px; }
+    .container { padding: 22px; border-radius: 22px; }
+    .top-controls,
+    .map-toolbar,
+    .shop-meta { grid-template-columns: 1fr; }
+    .radio-group label { flex: 1 0 45%; }
+      #loginBox { margin-top: 42px; }
+      #formBox, #loginBox { padding: 24px; }
+    }
+
+    @media (max-width: 420px) {
+      html { font-size: 21px; }
+      body { padding: 10px; }
+    .container { padding: 18px; }
+      h2 { font-size: 1.75rem; }
+      select, input, textarea, button { padding: 17px; min-height: 68px; }
+    .progress-card { padding: 24px; }
+    .loader-percent { font-size: 2.7rem; }
+    }
+
+    /* Keep salesman selection and refresh button side by side on every screen. */
+    .sm-refresh-row { display:flex; align-items:flex-start; gap:10px; width:100%; }
+    .sm-picker { flex:1 1 0; min-width:0; }
+    .sm-picker > select { display:none !important; }
+    .sm-search-wrap { position:relative; margin:10px 0; }
+    .sm-search-wrap input { margin:0; padding-right:52px; }
+    .sm-search-wrap input:focus { outline:3px solid #bfdbfe; border-color:#0066cc; }
+    .sm-search-wrap .sm-dropdown-toggle { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:44px; height:44px; min-height:44px; padding:0; margin:0; background:transparent; color:#334155; border:0; box-shadow:none; font-size:1rem; }
+    .sm-search-wrap .sm-dropdown-toggle:disabled { opacity:0.45; cursor:default; }
+    .sm-suggestions { max-height:260px; max-height:min(36vh, 260px); overflow-y:auto; overscroll-behavior:contain; margin:0 0 10px; border:2px solid #b8c5d8; border-radius:14px; background:#fff; -webkit-overflow-scrolling:touch; }
+    .sm-option { padding:12px; min-height:46px; border-bottom:1px solid #e2e8f0; color:#111827; font-size:1rem; font-weight:750; line-height:1.35; overflow-wrap:anywhere; cursor:pointer; }
+    .sm-option:last-child { border-bottom:0; }
+    .sm-option:hover, .sm-option.is-active { background:#eff6ff; }
+    .sm-option[aria-selected="true"] { background:#dbeafe; color:#1e40af; }
+    .sm-empty { padding:14px 12px; color:#64748b; font-size:0.9rem; line-height:1.35; }
+    .sm-search-status { margin:0 0 10px; color:#475569; font-size:0.82rem; line-height:1.35; }
+    .sm-refresh-row .sm-refresh-btn { flex:0 0 auto; width:auto; min-width:108px; margin:10px 0; padding:12px; box-shadow:none; white-space:nowrap; }
+    html.phone-ui .sm-refresh-row { display:flex !important; gap:8px !important; }
+    html.phone-ui .sm-search-wrap input { padding-right:52px !important; }
+    html.phone-ui .sm-search-wrap .sm-dropdown-toggle { width:44px !important; height:44px !important; min-height:44px !important; padding:0 !important; margin:0 !important; font-size:1rem !important; }
+    html.phone-ui .sm-refresh-row .sm-refresh-btn { width:auto !important; flex:0 0 auto !important; min-width:0 !important; padding:12px !important; font-size:0.85rem !important; }
+  </style>
 </head>
-
 <body>
-
-<h2>Camera Lite</h2>
-<p>Internal Camera - Low Memory Version</p>
-
-<video id="video" autoplay playsinline muted></video>
-<canvas id="canvas" hidden></canvas>
-
-<div>
-    <button onclick="startCamera()">Start Camera</button>
-    <button onclick="capturePhoto()">Capture Photo</button>
-    <button onclick="stopCamera()">Stop</button>
+<div id="loading">
+  <div class="progress-card">
+    <div class="loader-road"><div id="loaderCharacter" class="loader-character">🏍️</div></div>
+    <div id="loaderPercent" class="loader-percent">1%</div>
+    <div id="loaderText" class="loader-title">Loading...</div>
+    <div class="progress-track"><div id="loaderBar" class="progress-fill" style="width:1%;"></div></div>
+    <div id="loaderSub" class="loader-sub">Please wait.</div>
+  </div>
 </div>
 
-<div id="status">Ready</div>
+<div id="homeContainer" class="container">
+  <h2 id="appTitle">Outlet Batch Audit</h2>
+  <div id="versionBadge" style="text-align:center;font-weight:900;color:#475569;font-size:0.86rem;margin-top:-4px;"></div>
+
+  <div class="top-controls">
+    <div class="full user-box">
+      <span id="activeUserText">Not logged in</span>
+      <button type="button" class="btn-light" onclick="logoutUser()">Logout</button>
+    </div>
+
+    <div class="full kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Today Count</div>
+        <span class="kpi-value" id="todayCountBox">0</span>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Lifetime Count</div>
+        <span class="kpi-value" id="lifetimeCountBox">0</span>
+      </div>
+    </div>
+
+    <div>
+      <label>Search by Beat</label>
+      <select id="beatFilter" onchange="renderOutlets()">
+        <option value="All">All</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Status filter</label>
+      <select id="statusFilter" onchange="renderOutlets()">
+        <option value="All">All</option>
+        <option value="Pending">Pending</option>
+        <option value="Visited">Visited</option>
+        <option value="Reverify">Geofencing Validation</option>
+        <option value="Closed">Closed - Need Revisit</option>
+      </select>
+    </div>
+
+    <div class="full summary-box" id="summaryBox">Login to load outlets.</div>
+    <div class="full debug-box" id="debugBox"></div>
+  </div>
+
+  <div class="legend-box">
+    <div class="legend-pill"><span class="legend-dot" style="background:#dc2626;"></span><span>Pending</span></div>
+    <div class="legend-pill"><span class="legend-dot" style="background:green;"></span><span>Visited</span></div>
+    <div class="legend-pill"><span class="legend-dot" style="background:green;"></span><span>Geofencing Validation</span></div>
+    <div class="legend-pill"><span class="legend-dot" style="background:#0066cc;"></span><span>You are here</span></div>
+  </div>
+
+  <div class="map-toolbar">
+    <button type="button" id="mapToggleBtn" onclick="toggleMapSize()">Enlarge Map</button>
+    <button type="button" class="btn-secondary" onclick="reloadWithLocation()">Refresh Location & Sort</button>
+  </div>
+
+  <div id="mapShell" class="map-shell"><div id="map"></div></div>
+  <div id="shops"></div>
+</div>
+
+<div id="loginModal">
+  <div id="loginBox">
+    <h3>Login</h3>
+    <div class="note-box">Select your region and SM Name. Login is saved on this device until Logout.</div>
+
+    <label>Region *</label>
+    <select id="regionSelect" onchange="loadSalesmenForRegion()">
+      <option value="">Select Region</option>
+    </select>
+
+    <label for="smSearch">SM Name *</label>
+    <div class="sm-refresh-row">
+      <div id="smPicker" class="sm-picker">
+        <div class="sm-search-wrap">
+          <input type="text" id="smSearch" placeholder="Select Region first" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="smSuggestions" aria-describedby="smSearchStatus" autocomplete="off" autocapitalize="none" spellcheck="false" disabled onfocus="openSalesmanDropdown()" onclick="openSalesmanDropdown()" oninput="filterSalesmanOptions()" onkeydown="handleSalesmanSearchKey(event)">
+          <button type="button" id="smDropdownBtn" class="sm-dropdown-toggle" tabindex="-1" aria-label="Show salesman names" aria-controls="smSuggestions" onclick="toggleSalesmanDropdown()" disabled>▾</button>
+        </div>
+        <select id="smSelect" hidden aria-hidden="true" tabindex="-1" disabled>
+          <option value="">Select Region first</option>
+        </select>
+        <div id="smSuggestions" class="sm-suggestions" role="listbox" aria-label="Salesman names" hidden></div>
+      </div>
+      <button type="button" id="refreshSalesmenBtn" class="btn-light sm-refresh-btn" onclick="refreshSalesmenNow()" title="Fetch latest salesman names from sheet" aria-label="Refresh salesman list">↻ Refresh</button>
+    </div>
+    <div id="smSearchStatus" class="sm-search-status" role="status" aria-live="polite">Choose a region, then type or select your name.</div>
+
+    <div id="loginError" class="error-msg">Region and SM Name are required.</div>
+    <button type="button" class="btn-success" onclick="saveLogin()">LOGIN</button>
+  </div>
+</div>
+
+<div id="formModal">
+  <div id="formBox">
+    <h3>Outlet Audit Form</h3>
+
+    <form id="auditForm">
+      <h3>A. Outlet Details</h3>
+      <label>Outlet Name (autofilled)</label><input type="text" id="outletNameDisplay" readonly>
+      <label>Rtr Code (autofilled)</label><input type="text" id="rtrCodeDisplay" readonly>
+      <div id="openOnlyMetaBlock">
+        <label>Unique Code (autofilled)</label><input type="text" id="uniqueCodeDisplay" readonly>
+        <label>Route Code (autofilled)</label><input type="text" id="routeCodeDisplay" readonly>
+        <label>SM Name (autofilled)</label><input type="text" id="smNameDisplay" readonly>
+        <label>Date & Time (autofilled)</label><input type="text" id="submissionTimeDisplay" readonly>
+        <label>Live Latitude (autofilled)</label><input type="text" id="liveLatDisplay" readonly>
+        <label>Live Longitude (autofilled)</label><input type="text" id="liveLongDisplay" readonly>
+        <label>Geo-fencing Distance (meters) (autofilled)</label><input type="text" id="distanceDisplay" readonly>
+        <div id="geofenceOkBox" class="geofence-ok">Location verified within the allowed range.</div>
+        <div id="geofenceReverifyBox" class="geofence-reverify">Geofencing Validation: location requires validation. Your audit can continue normally.</div>
+      </div>
+
+      <label>Shop Status *</label>
+      <div class="radio-group" id="shopStatusGroup">
+        <input type="radio" name="Shop_Status" id="shopOpen" value="Open" onchange="toggleShopStatusFlow(); saveDraft();"><label for="shopOpen">Open</label>
+        <input type="radio" name="Shop_Status" id="shopClosed" value="Closed" onchange="toggleShopStatusFlow(); saveDraft();"><label for="shopClosed">Closed</label>
+        <input type="radio" name="Shop_Status" id="shopNoExist" value="Doesn't exist" onchange="toggleShopStatusFlow(); saveDraft();"><label for="shopNoExist">Doesn't exist</label>
+      </div>
+
+      <div id="openShopNameBlock" style="display:none;">
+        <label>Enter Shop Name Again *</label>
+        <input type="text" id="enteredShopName" placeholder="Type the shop name visible at the outlet" autocomplete="off" oninput="saveDraft()">
+      </div>
+
+      <div class="camera-block" id="blockBannerPhoto" style="display:none;">
+        <h4>Capture Shop Banner Photo *</h4>
+        <div class="note-box">Take a clear photo of the shop name board or front banner.</div>
+        <button type="button" class="camera-btn" onclick="startLiteCamera('Banner')">Start Camera / Retake</button>
+        <video id="liteVideoBanner" autoplay muted playsinline style="display:none;width:100%;max-height:320px;background:#111;border-radius:12px;"></video>
+        <button type="button" id="liteCaptureBanner" style="display:none" onclick="captureLite('Banner')">Capture Photo</button>
+        <button type="button" id="liteCancelBanner" class="btn-secondary" style="display:none" onclick="stopLiteCamera()">Cancel Camera</button>
+        <img id="previewBannerPhoto" class="preview" alt="">
+      </div>
+
+      <div class="camera-block" id="blockBatchPhoto">
+        <h4>Capture Batch Photo on Box *</h4>
+        <div class="note-box">Take a clear image of the batch details printed on the box.</div>
+        <button type="button" class="camera-btn" onclick="startLiteCamera('Batch')">Start Camera / Retake</button>
+        <video id="liteVideoBatch" autoplay muted playsinline style="display:none;width:100%;max-height:320px;background:#111;border-radius:12px;"></video>
+        <button type="button" id="liteCaptureBatch" style="display:none" onclick="captureLite('Batch')">Capture Photo</button>
+        <button type="button" id="liteCancelBatch" class="btn-secondary" style="display:none" onclick="stopLiteCamera()">Cancel Camera</button>
+        <img id="previewBatchPhoto" class="preview" alt="">
+      </div>
+
+      <div id="deliveryVerificationBlock">
+        <h3>B. Shopkeeper Delivery Code Verification</h3>
+        <label>Shopkeeper Phone Number *</label>
+        <div class="note-box" id="deliveryCodeInfo">
+          Delivery Code sent to this number.<br>
+          Phone: <span id="maskedPhoneText">-</span><br>
+          Please ask shopkeeper for Delivery Code.
+        </div>
+        <input type="tel" id="shopkeeperPhone" placeholder="Enter original shopkeeper phone number" inputmode="numeric" oninput="resetOtpApproval(); saveDraft();">
+
+        <label class="checkbox-line" for="numberChangedCheck">
+          <input type="checkbox" id="numberChangedCheck" onchange="toggleNumberChanged()">
+          <span>Number changed?</span>
+        </label>
+
+        <div class="changed-number-box" id="numberChangedBox">
+          <div id="numberChangedHelp">If number has changed, enter the new number and call the support numbers shown here for the correct Delivery Code.</div>
+          <label>New Shopkeeper Number *</label>
+          <input type="tel" id="newShopkeeperPhone" placeholder="Enter new 10 digit phone number" inputmode="numeric" oninput="resetOtpApproval()">
+        </div>
+
+        <label>Delivery Code *</label>
+        <input type="tel" id="otpInput" placeholder="Enter Delivery Code" inputmode="numeric" oninput="resetOtpApproval()">
+        <button type="button" id="verifyOtpBtn" onclick="verifyOtp()">VERIFY DELIVERY CODE</button>
+        <div id="otpSuccess" class="success-box">Correct Delivery Code approved.</div>
+        <div id="otpError" class="error-msg"></div>
+      </div>
+
+      <h3>C. Remarks</h3>
+      <label>Remarks</label><textarea id="remarks" placeholder="Write remarks..." oninput="saveDraft()"></textarea>
+      <div id="remarksRequiredError" class="error-msg">Remarks are required for Closed / Doesn't exist status.</div>
+
+      <div id="shopStatusError" class="error-msg">Shop status is required.</div>
+      <div id="shopNameError" class="error-msg">Enter the shop name again.</div>
+      <div id="bannerPhotoError" class="error-msg">Shop banner photo is required.</div>
+      <div id="geofenceError" class="error-msg">Location could not be verified. The audit will still be saved and marked for Geofencing Validation.</div>
+      <div id="batchPhotoError" class="error-msg">Batch photo on box is required.</div>
+      <div id="phoneError" class="error-msg">Shopkeeper phone number is required.</div>
+      <div id="newPhoneError" class="error-msg">New shopkeeper phone number is required.</div>
+      <div id="otpRequiredError" class="error-msg">Correct Delivery Code approval is required before submission.</div>
+
+      <button type="submit" class="btn-success">SUBMIT AUDIT</button>
+      <button type="button" class="btn-secondary" onclick="closeForm()">CANCEL</button>
+    </form>
+  </div>
+</div>
+
+<div id="uploadOverlay">
+  <div id="uploadBox" class="progress-card">
+    <div class="loader-road"><div id="uploadCharacter" class="loader-character">🏍️</div></div>
+    <div id="uploadPercent" class="loader-percent">1%</div>
+    <div id="uploadText" class="loader-title">Saving audit...</div>
+    <div class="progress-track"><div id="uploadBar" class="progress-fill" style="width:1%;"></div></div>
+    <div id="uploadSub" class="loader-sub">Do not close the app.</div>
+  </div>
+</div>
+
+<div id="successOverlay">
+  <div class="graffiti-card">
+    <div class="graffiti-spray"></div>
+    <div class="graffiti-check">✓</div>
+    <div class="graffiti-title">SAVED!</div>
+    <div id="successMessage" class="graffiti-sub">Audit saved successfully.</div>
+    <button type="button" class="btn-success" onclick="hideSuccessOverlay()">CONTINUE</button>
+  </div>
+</div>
 
 <script>
-let stream = null;
 
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const status = document.getElementById("status");
+  const API_URL = "https://script.google.com/macros/s/AKfycbzTAd-sL99EsXuxvtwD7u8-R55FtL-NSGFDgPDyh05utvykPb7VtE_9ngYprk9MBr5_og/exec";
+  let liteAccessKey = '';
+  function liteRunner() {
+    let success = function(){}, failure = function(e){alert(e.message);};
+    const runner = {
+      withSuccessHandler(fn){success=fn;return runner;},
+      withFailureHandler(fn){failure=fn;return runner;}
+    };
+    ['getBootstrapData','getSalesmen','getSupportPhones','getOutletsForSalesman','getVisitCountsForSalesman','validateOtpForOutlet','submitAudit'].forEach(action => {
+      runner[action] = async function(...args) {
+        try {
+          if (!liteAccessKey) liteAccessKey = (prompt('Enter your personal Camera Lite access key') || '').trim();
+          if (!liteAccessKey) throw new Error('Access key required. Reload to try again.');
+          const res = await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,args,key:liteAccessKey})});
+          if (!res.ok) throw new Error('HTTP '+res.status);
+          const body = await res.json();
+          if (!body.success) {if(body.message === 'Access denied') liteAccessKey='';throw new Error(body.message || 'Request failed');}
+          success(body.data);
+        } catch(e) {failure(e);}
+      };
+    });
+    return runner;
+  }
 
-async function startCamera() {
-    stopCamera();
+  (function forceReadablePhoneLayout() {
+    var ua = navigator.userAgent || '';
+    var smallScreen = Math.min(window.screen.width || 0, window.screen.height || 0) <= 820;
+    var touchDevice = (navigator.maxTouchPoints || 0) > 0;
+    var mobileUA = /Android|iPhone|iPad|iPod|Mobile|IEMobile|Opera Mini/i.test(ua);
+    if (mobileUA || (touchDevice && smallScreen)) {
+      document.documentElement.classList.add('phone-ui');
+    }
+  })();
 
+  var LOGIN_STORAGE_KEY = 'outletBatchAuditLoginV2';
+  var SM_CACHE_PREFIX = 'outletBatchAuditSalesmenV4_NAME_ONLY_';
+  var SM_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+  var OUTLET_CACHE_PREFIX = 'outletBatchAuditOutletsV11_STABLE_ID_';
+  var OUTLET_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+  var DRAFT_KEY = 'outletBatchAuditDraftV12';
+  var DRAFT_MAX_AGE_MS = 60 * 60 * 1000;
+  var PHOTO_MAX_SIDE = 640;
+  var PHOTO_JPEG_QUALITY = 0.65;
+  var appConfig = null;
+  var login = null;
+  var salesmen = [];
+  var outlets = [];
+  var filteredOutlets = [];
+  var currentOutlet = null;
+  var outletTimerStart = null;
+  var auditSubmissionInFlight = false;
+  var currentLocation = null;
+  var map = null;
+  var mapExpanded = false;
+  var outletLayers = [];
+  var savedScrollY = 0;
+  var otpApproved = false;
+  var lastOutletDebug = null;
+  var visitCountRequestSeq = 0;
+  var pageProgressTimer = null;
+  var uploadProgressTimer = null;
+  var pageProgressValue = 1;
+  var uploadProgressValue = 1;
+  var GEOFENCE_MAX_METERS = 100;
+  var geofenceReverifyRequested = false;
+  var activeSupportRegion = '';
+  var activeSupportPhones = { phone1: '', phone2: '', phone3: '' };
+  var draftRestoredOnce = false;
+
+  window.onload = function() {
     try {
-        stream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: {
-                facingMode: { ideal: "environment" },
-                width: { ideal: 640, max: 640 },
-                height: { ideal: 480, max: 480 },
-                frameRate: { ideal: 10, max: 15 }
-            }
-        });
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (/^outletBatchAudit(?:Salesmen|Outlets|Draft)/.test(k)) localStorage.removeItem(k);
+      }
+    } catch(e) {}
+    showPageLoader('Starting app...', 1, 'Preparing map and login.');
+    runPageProgressTo(8, 'Starting app...', 'Preparing map and login.');
+    initMapBase();
 
-        video.srcObject = stream;
-        video.hidden = false;
-        canvas.hidden = true;
 
-        await video.play();
+    document.getElementById('auditForm').addEventListener('submit', submitForm);
 
-        status.textContent =
-            "Camera active: " +
-            video.videoWidth + " x " +
-            video.videoHeight;
+    liteRunner()
+    .withSuccessHandler(function(cfg) {
+        setPageProgress(15, 'Loading configuration...', 'Regions and support details received.');
+        appConfig = cfg || {};
+        GEOFENCE_MAX_METERS = Number(appConfig.geofenceMaxMeters || 100);
+        document.getElementById('appTitle').textContent = appConfig.appTitle || 'Outlet Batch Audit';
+        document.getElementById('versionBadge').textContent = 'Camera Lite | Internal live camera';
+        renderRegionOptions();
+        updateSupportPhoneUI();
+        restoreLogin();
+      })
+    .withFailureHandler(function(err) {
+        hidePageLoader();
+        showDebug('App config failed: ' + getErrorMessage(err));
+        alert('App config failed: ' + getErrorMessage(err));
+      })
+    .getBootstrapData();
+  };
 
-    } catch (error) {
-        stopCamera();
-        status.textContent =
-            error.name + ": " + error.message;
+  function renderRegionOptions() {
+    var sel = document.getElementById('regionSelect');
+    sel.innerHTML = '<option value="">Select Region</option>';
+    var regions = appConfig && appConfig.regions ? appConfig.regions : [];
+    regions.forEach(function(region) {
+      var opt = document.createElement('option');
+      opt.value = region;
+      opt.textContent = region;
+      sel.appendChild(opt);
+    });
+  }
+
+  function restoreLogin() {
+    try { login = JSON.parse(localStorage.getItem(LOGIN_STORAGE_KEY) || 'null'); } catch(e) { login = null; }
+    if (!login || !login.region || !login.smName) {
+      openLogin();
+      finishPageLoader('Ready to login.', 'Select region and SM Name.');
+      return;
     }
-}
+    login.smNo = '';
+    login.smKey = normalizeCachePart(login.smName);
+    login.label = login.smName;
+    localStorage.setItem(LOGIN_STORAGE_KEY, JSON.stringify(login));
+    updateActiveUserText();
+    setActiveSupportPhonesFromConfig(login.region);
+    refreshSupportPhones(login.region, true);
+    setPageProgress(22, 'Login restored...', 'Loading outlets for saved SM.');
+    reloadWithLocation();
+  }
 
-function capturePhoto() {
-    if (!stream || !video.videoWidth) {
-        status.textContent = "Start camera first";
-        return;
+  function openLogin() {
+    closeSalesmanDropdown();
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('loginModal').style.display = 'block';
+    lockBodyScroll();
+  }
+
+  var salesmanLoadSequence = 0;
+  var salesmanListRegion = '';
+  var salesmanPendingSelectionKey = '';
+  var salesmanVisibleIndices = [];
+  var salesmanActiveOption = -1;
+  var salesmanDropdownOpen = false;
+
+  function salesmanNameKey(value) {
+    return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function getSelectedSalesman() {
+    var value = document.getElementById('smSelect').value;
+    return /^\d+$/.test(value) ? salesmen[Number(value)] || null : null;
+  }
+
+  function setSalesmanPickerUnavailable(message, keepSearch) {
+    var input = document.getElementById('smSearch');
+    var select = document.getElementById('smSelect');
+    closeSalesmanDropdown();
+    salesmen = [];
+    salesmanVisibleIndices = [];
+    if (!keepSearch) input.value = '';
+    input.disabled = true;
+    input.placeholder = message;
+    select.innerHTML = '<option value=""></option>';
+    select.options[0].textContent = message;
+    select.disabled = true;
+    document.getElementById('smDropdownBtn').disabled = true;
+    document.getElementById('smSuggestions').innerHTML = '';
+    document.getElementById('smSearchStatus').textContent = message;
+  }
+
+  function renderSalesmanMatches() {
+    var input = document.getElementById('smSearch');
+    var listbox = document.getElementById('smSuggestions');
+    var selected = getSelectedSalesman();
+    var query = salesmanNameKey(input.value);
+    if (selected && query === salesmanNameKey(selected.smName)) query = '';
+    var terms = query ? query.split(' ') : [];
+    var fragment = document.createDocumentFragment();
+    salesmanVisibleIndices = [];
+    salesmen.forEach(function(sm, index) {
+      var name = salesmanNameKey(sm.smName);
+      if (!terms.every(function(term) { return name.indexOf(term) >= 0; })) return;
+      salesmanVisibleIndices.push(index);
+      var option = document.createElement('div');
+      option.id = 'smOption_' + index;
+      option.className = 'sm-option';
+      option.setAttribute('role', 'option');
+      option.setAttribute('aria-selected', String(document.getElementById('smSelect').value === String(index)));
+      option.textContent = sm.smName;
+      option.addEventListener('mousedown', function(event) { event.preventDefault(); });
+      option.addEventListener('click', function() { chooseSalesman(index); });
+      fragment.appendChild(option);
+    });
+    if (!salesmanVisibleIndices.length) {
+      var empty = document.createElement('div');
+      empty.className = 'sm-empty';
+      empty.textContent = 'No matching salesman found.';
+      fragment.appendChild(empty);
+    }
+    listbox.innerHTML = '';
+    listbox.appendChild(fragment);
+    salesmanActiveOption = salesmanVisibleIndices.length ? 0 : -1;
+    if (selected) {
+      var selectedPosition = salesmanVisibleIndices.indexOf(Number(document.getElementById('smSelect').value));
+      if (selectedPosition >= 0) salesmanActiveOption = selectedPosition;
+    }
+    updateSalesmanActiveOption(false);
+    document.getElementById('smSearchStatus').textContent = selected
+      ? 'Selected: ' + selected.smName
+      : salesmanVisibleIndices.length + (query ? ' matching name(s). Select your name.' : ' salesman name(s). Type to search or choose below.');
+  }
+
+  function openSalesmanDropdown() {
+    if (document.getElementById('smSearch').disabled) return;
+    salesmanDropdownOpen = true;
+    document.getElementById('smSuggestions').hidden = false;
+    document.getElementById('smSearch').setAttribute('aria-expanded', 'true');
+    renderSalesmanMatches();
+  }
+
+  function closeSalesmanDropdown() {
+    salesmanDropdownOpen = false;
+    document.getElementById('smSuggestions').hidden = true;
+    document.getElementById('smSearch').setAttribute('aria-expanded', 'false');
+    document.getElementById('smSearch').removeAttribute('aria-activedescendant');
+  }
+
+  function toggleSalesmanDropdown() {
+    if (salesmanDropdownOpen) { closeSalesmanDropdown(); return; }
+    document.getElementById('smSearch').focus();
+    openSalesmanDropdown();
+  }
+
+  function filterSalesmanOptions() {
+    document.getElementById('smSelect').value = '';
+    salesmanPendingSelectionKey = '';
+    document.getElementById('loginError').style.display = 'none';
+    openSalesmanDropdown();
+  }
+
+  function chooseSalesman(index) {
+    if (!salesmen[index] || document.getElementById('smSearch').disabled) return;
+    document.getElementById('smSelect').value = String(index);
+    document.getElementById('smSearch').value = salesmen[index].smName;
+    salesmanPendingSelectionKey = '';
+    document.getElementById('loginError').style.display = 'none';
+    document.getElementById('smSearchStatus').textContent = 'Selected: ' + salesmen[index].smName;
+    document.getElementById('smSearch').focus();
+    closeSalesmanDropdown();
+  }
+
+  function updateSalesmanActiveOption(scrollToActive) {
+    var options = document.getElementById('smSuggestions').querySelectorAll('[role="option"]');
+    for (var i = 0; i < options.length; i++) options[i].classList.toggle('is-active', i === salesmanActiveOption);
+    var active = options[salesmanActiveOption];
+    var input = document.getElementById('smSearch');
+    if (salesmanDropdownOpen && active) {
+      input.setAttribute('aria-activedescendant', active.id);
+      if (scrollToActive) active.scrollIntoView({ block: 'nearest' });
+    } else {
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+
+  function handleSalesmanSearchKey(event) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      var wasOpen = salesmanDropdownOpen;
+      if (!wasOpen) openSalesmanDropdown();
+      var count = salesmanVisibleIndices.length;
+      if (!count) return;
+      if (!wasOpen) salesmanActiveOption = event.key === 'ArrowDown' ? 0 : count - 1;
+      else salesmanActiveOption = (salesmanActiveOption + (event.key === 'ArrowDown' ? 1 : -1) + count) % count;
+      updateSalesmanActiveOption(true);
+    } else if (event.key === 'Enter' && salesmanDropdownOpen) {
+      event.preventDefault();
+      if (salesmanActiveOption >= 0) chooseSalesman(salesmanVisibleIndices[salesmanActiveOption]);
+    } else if (event.key === 'Escape' || event.key === 'Tab') {
+      closeSalesmanDropdown();
+    }
+  }
+
+  document.addEventListener('click', function(event) {
+    if (!document.getElementById('smPicker').contains(event.target)) closeSalesmanDropdown();
+  });
+
+  function refreshSalesmenNow() {
+    var region = document.getElementById('regionSelect').value;
+    if (!region) {
+      alert('Select a region before refreshing salesman names.');
+      return;
+    }
+    try { localStorage.removeItem(SM_CACHE_PREFIX + region); } catch (e) {}
+    loadSalesmenForRegion(true);
+  }
+
+  function loadSalesmenForRegion(forceRefresh) {
+    forceRefresh = forceRefresh === true;
+    var requestSequence = ++salesmanLoadSequence;
+    hidePageLoader();
+    var region = document.getElementById('regionSelect').value;
+    var refreshBtn = document.getElementById('refreshSalesmenBtn');
+    var sameRegion = region === salesmanListRegion;
+    var previousSalesman = getSelectedSalesman();
+    salesmanPendingSelectionKey = sameRegion && previousSalesman ? salesmanNameKey(previousSalesman.smName) : '';
+    salesmanListRegion = region;
+    document.getElementById('loginError').style.display = 'none';
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = '↻ Loading';
+    setSalesmanPickerUnavailable('Loading SM names...', sameRegion);
+    if (!region) {
+      activeSupportRegion = '';
+      activeSupportPhones = { phone1: '', phone2: '', phone3: '' };
+      updateSupportPhoneUI();
+      setSalesmanPickerUnavailable('Select Region first', false);
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = '↻ Refresh';
+      return;
     }
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    setActiveSupportPhonesFromConfig(region);
+    refreshSupportPhones(region, true);
 
-    canvas.getContext("2d").drawImage(
-        video, 0, 0,
-        canvas.width, canvas.height
-    );
-
-    canvas.hidden = false;
-    video.hidden = true;
-
-    stopCamera();
-
-    status.textContent = "Photo captured successfully";
-}
-
-function stopCamera() {
-    if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-        stream = null;
+    var cached = forceRefresh ? null : getCachedSalesmen(region);
+    var hasCachedSalesmen = cached && cached.length;
+    if (!hasCachedSalesmen) {
+      showPageLoader('Loading SM names...', 1, 'Reading only SM Name and SM No columns.');
+      runPageProgressTo(72, 'Loading SM names...', 'Reading latest salesman data from Google Sheets.');
     }
 
-    video.srcObject = null;
-}
+    if (hasCachedSalesmen) {
+      renderSalesmanOptions(cached, 'cached');
+      hideDebug();
+    }
 
-window.addEventListener("pagehide", stopCamera);
+    liteRunner()
+    .withSuccessHandler(function(res) {
+        if (requestSequence !== salesmanLoadSequence) return;
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Refresh';
+        var list = res && res.salesmen ? res.salesmen : [];
+        setCachedSalesmen(region, list);
+        renderSalesmanOptions(list, res && res.fromCache ? 'server-cache' : 'server-fast');
+        if (!hasCachedSalesmen) finishPageLoader('SM names loaded.', list.length + ' salesman option(s) found.');
+        if (!list.length) {
+          showDebug('No SM found. Debug:\n' + JSON.stringify(res && res.debug ? res.debug : res, null, 2));
+        } else {
+          hideDebug();
+        }
+      })
+    .withFailureHandler(function(err) {
+        if (requestSequence !== salesmanLoadSequence) return;
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = '↻ Refresh';
+        hidePageLoader();
+        if (cached && cached.length) {
+          showDebug('Live SM refresh failed, but cached SM list is available. Error: ' + getErrorMessage(err));
+          return;
+        }
+        setSalesmanPickerUnavailable('Failed to load. Tap Refresh to retry.', false);
+        showDebug('Salesman loading failed: ' + getErrorMessage(err));
+        alert('Salesman loading failed: ' + getErrorMessage(err));
+      })
+    .getSalesmen(region, forceRefresh);
+  }
 
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopCamera();
-});
+  function renderSalesmanOptions(list, source) {
+    var smSel = document.getElementById('smSelect');
+    var input = document.getElementById('smSearch');
+    var selected = getSelectedSalesman();
+    var selectedKey = selected ? salesmanNameKey(selected.smName) : salesmanPendingSelectionKey;
+    var uniqueByName = Object.create(null);
+    salesmen = [];
+
+    (list || []).forEach(function(sm) {
+      var name = String((sm && (sm.smName || sm.label)) || '').trim();
+      if (!name) return;
+      var key = salesmanNameKey(name);
+      if (uniqueByName[key]) return;
+      uniqueByName[key] = true;
+      salesmen.push({
+        smName: name,
+        smNo: '',
+        smKey: key,
+        label: name
+      });
+    });
+
+    salesmen.sort(function(a, b) {
+      return a.smName.localeCompare(b.smName, undefined, { numeric: true, sensitivity: 'base' });
+    });
+
+    smSel.innerHTML = '<option value="">Select Salesman Name</option>';
+    for (var i = 0; i < salesmen.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = String(i);
+      opt.textContent = salesmen[i].smName;
+      smSel.appendChild(opt);
+      if (selectedKey && salesmanNameKey(salesmen[i].smName) === selectedKey) {
+        smSel.value = String(i);
+        input.value = salesmen[i].smName;
+      }
+    }
+    salesmanPendingSelectionKey = '';
+    if (!salesmen.length) {
+      setSalesmanPickerUnavailable('No salesman found in selected region.', false);
+      return;
+    }
+    smSel.disabled = false;
+    input.disabled = false;
+    input.placeholder = 'Type or select salesman...';
+    document.getElementById('smDropdownBtn').disabled = false;
+    renderSalesmanMatches();
+  }
+
+  function getCachedSalesmen(region) { return null; }
+  function setCachedSalesmen(region, list) {}
+
+  function saveLogin() {
+    var region = document.getElementById('regionSelect').value;
+    var sm = getSelectedSalesman();
+    var input = document.getElementById('smSearch');
+    if (!region || region !== salesmanListRegion || !sm || input.disabled || salesmanNameKey(input.value) !== salesmanNameKey(sm.smName)) {
+      document.getElementById('loginError').style.display = 'block';
+      return;
+    }
+
+    login = { region: region, smName: sm.smName, smNo: '', smKey: sm.smKey || normalizeCachePart(sm.smName), label: sm.smName };
+    localStorage.setItem(LOGIN_STORAGE_KEY, JSON.stringify(login));
+    closeSalesmanDropdown();
+    document.getElementById('loginModal').style.display = 'none';
+    unlockBodyScroll();
+    updateActiveUserText();
+    setActiveSupportPhonesFromConfig(region);
+    refreshSupportPhones(region, true);
+    updateVisitCounters();
+    reloadWithLocation();
+  }
+
+  function logoutUser() {
+    liteAccessKey = "";
+    location.reload();
+    localStorage.removeItem(LOGIN_STORAGE_KEY);
+    stopLiteCamera();
+    localStorage.removeItem(LOGIN_STORAGE_KEY);
+    clearDraft();
+    visitCountRequestSeq += 1;
+    login = null; outlets = []; filteredOutlets = [];
+    document.getElementById('activeUserText').textContent = 'Not logged in';
+    document.getElementById('summaryBox').textContent = 'Login to load outlets.';
+    updateVisitCounters();
+    document.getElementById('shops').innerHTML = '';
+    resetBeatFilter();
+    drawMarkers([]);
+    openLogin();
+  }
+
+  function updateActiveUserText() {
+    document.getElementById('activeUserText').textContent = login ? 'Region: ' + login.region + ' | SM: ' + login.label : 'Not logged in';
+  }
+
+  function reloadWithLocation() {
+    if (!login) { openLogin(); return; }
+    showPageLoader('Loading outlet data...', 1, 'Getting live location.');
+    runPageProgressTo(12, 'Getting live location...', 'Location improves distance sorting.');
+    document.getElementById('summaryBox').textContent = 'Loading outlets...';
+    if (!navigator.geolocation) { currentLocation = null; loadOutlets(null, null); return; }
+
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      currentLocation = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: Number(pos.coords.accuracy || 0),
+        capturedAt: new Date().getTime()
+      };
+      setPageProgress(18, 'Location received.', 'Now reading outlets.');
+      loadOutlets(currentLocation.lat, currentLocation.lng);
+    }, function() {
+      currentLocation = null;
+      setPageProgress(18, 'Location skipped.', 'Reading outlets without distance sorting.');
+      loadOutlets(null, null);
+    }, { enableHighAccuracy: true, timeout: 12000 });
+  }
+
+  function loadOutlets(lat, lng) {
+    var cacheShown = false; // Always fetch live outlets after master row deletion.
+
+    if (cacheShown) {
+      finishPageLoader('Cached outlets shown.', 'Refreshing latest data quietly.');
+      document.getElementById('summaryBox').textContent = 'Cached outlet data shown. Refreshing latest status...';
+    } else {
+      setPageProgress(25, 'Reading outlet data...', 'Filtering only logged-in SM outlets.');
+      runPageProgressTo(88, 'Reading outlet data...', 'Preparing beat list and map markers.');
+    }
+
+    liteRunner()
+    .withSuccessHandler(function(res) {
+        if (!cacheShown) setPageProgress(94, 'Rendering outlets...', 'Building cards, beat filter and map.');
+        applyOutletResponse(res, lat, lng);
+        refreshVisitCountsFromServer();
+        if (!outlets.length) showDebug('No outlets matched this login. Debug:\n' + JSON.stringify(lastOutletDebug || res, null, 2));
+        else hideDebug();
+        if (!cacheShown) finishPageLoader('Data loaded.', outlets.length + ' outlet(s) ready.');
+      })
+    .withFailureHandler(function(err) {
+        if (!cacheShown) hidePageLoader();
+        showDebug('Outlet loading failed: ' + getErrorMessage(err));
+        if (!cacheShown) alert('Outlet loading failed: ' + getErrorMessage(err));
+      })
+    .getOutletsForSalesman({ region: login.region, smName: login.smName, smNo: login.smNo, liveLat: lat, liveLng: lng });
+  }
+
+  function isOutletVisible(shop) {
+    return String((shop && shop.visible) || '').trim().toLowerCase() !== 'invisible';
+  }
+
+  function visibleOutletsOnly(list) {
+    return (list || []).filter(isOutletVisible);
+  }
+
+  function applyOutletResponse(res, lat, lng) {
+    outlets = res && res.outlets ? addClientDistancesAndSort(visibleOutletsOnly(res.outlets), lat, lng) : [];
+    lastOutletDebug = res && res.debug ? res.debug : null;
+    // Live outlet data only; do not persist stale rows.
+    populateBeatFilter();
+    renderOutlets();
+    restoreDraftIfAny();
+  }
+
+  function getOutletCacheKey() {
+    if (!login) return '';
+    return OUTLET_CACHE_PREFIX + normalizeCachePart(login.region) + '_' + normalizeCachePart(login.smName) + '_' + normalizeCachePart(login.smNo || '');
+  }
+
+  function normalizeCachePart(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  }
+
+  function addClientDistancesAndSort(list, lat, lng) {
+    var out = [];
+    var liveLat = parseFloat(lat);
+    var liveLng = parseFloat(lng);
+    var hasLive = !isNaN(liveLat) && !isNaN(liveLng);
+
+    for (var i = 0; i < (list || []).length; i++) {
+      var src = list[i] || {};
+      if (!isOutletVisible(src)) continue;
+      var obj = {};
+      for (var k in src) { if (Object.prototype.hasOwnProperty.call(src, k)) obj[k] = src[k]; }
+
+      var masterLat = parseFloat(obj.latitude);
+      var masterLng = parseFloat(obj.longitude);
+      if (hasLive && !isNaN(masterLat) && !isNaN(masterLng)) {
+        obj.distanceMeters = calcDistance(liveLat, liveLng, masterLat, masterLng);
+      } else if (obj.distanceMeters === undefined || obj.distanceMeters === null) {
+        obj.distanceMeters = '';
+      }
+      obj.markerColor = getMarkerColorForStatus(obj.verified, obj.shopStatus);
+      out.push(obj);
+    }
+
+    out.sort(function(a, b) {
+      var da = a.distanceMeters === '' ? 999999999 : Number(a.distanceMeters);
+      var db = b.distanceMeters === '' ? 999999999 : Number(b.distanceMeters);
+      if (da !== db) return da - db;
+      return String(a.routeCode || '').localeCompare(String(b.routeCode || ''), undefined, { numeric: true, sensitivity: 'base' });
+    });
+    return out;
+  }
+
+  function populateBeatFilter() {
+    var sel = document.getElementById('beatFilter');
+    var current = sel.value || 'All';
+    var beatMap = {};
+    outlets.forEach(function(o) {
+      var beat = String(o.routeCode || '').trim();
+      if (beat) beatMap[beat] = true;
+    });
+    var beats = Object.keys(beatMap).sort(function(a, b) { return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }); });
+    sel.innerHTML = '<option value="All">All</option>';
+    beats.forEach(function(beat) {
+      var opt = document.createElement('option');
+      opt.value = beat;
+      opt.textContent = beat;
+      sel.appendChild(opt);
+    });
+    sel.value = current !== 'All' && beatMap[current] ? current : 'All';
+  }
+
+  function resetBeatFilter() {
+    var sel = document.getElementById('beatFilter');
+    sel.innerHTML = '<option value="All">All</option>';
+    sel.value = 'All';
+  }
+
+  function isGeofencingValidationOutlet(shop) {
+    if (!shop) return false;
+    var verified = String(shop.verified || '').trim().toLowerCase();
+    var geoStatus = String(shop.geofenceStatus || '').trim().toLowerCase();
+    return verified === 'reverify' ||
+      verified === 're-verification required' ||
+      geoStatus === 'reverification required' ||
+      geoStatus === 're-verification required';
+  }
+
+  function isClosedOutlet(shop) {
+    return !!shop && String(shop.shopStatus || "").trim().toLowerCase() === "closed";
+  }
+
+  function isVisitedOutlet(shop) {
+    if (!shop) return false;
+    var verified = String(shop.verified || '').trim().toLowerCase();
+    return verified === 'yes' || verified === 'visited' || isGeofencingValidationOutlet(shop);
+  }
+
+  function renderOutlets() {
+    var beat = document.getElementById('beatFilter').value || 'All';
+    var status = document.getElementById('statusFilter').value || 'All';
+    filteredOutlets = outlets.filter(function(o) {
+      if (!isOutletVisible(o)) return false;
+      var routeCode = String(o.routeCode || '').trim();
+      var isVisited = isVisitedOutlet(o);
+      var isClosed = isClosedOutlet(o);
+      var isGeoValidation = isGeofencingValidationOutlet(o);
+      var matchBeat = beat === 'All' || routeCode === beat;
+      var matchStatus = status === 'All' ||
+        (status === 'Visited' && isVisited && !isClosed) ||
+        (status === 'Closed' && isClosed) ||
+        (status === 'Reverify' && isGeoValidation) ||
+        (status === 'Pending' && !isVisited);
+      return matchBeat && matchStatus;
+    });
+
+    updateVisitCounters();
+
+    var totalForLogin = outlets.length;
+    var totalForFiltered = filteredOutlets.length;
+    var visitedFiltered = filteredOutlets.filter(function(o) { return isVisitedOutlet(o); }).length;
+    var geoValidationFiltered = filteredOutlets.filter(function(o) { return isGeofencingValidationOutlet(o); }).length;
+    var pendingFiltered = Math.max(totalForFiltered - visitedFiltered, 0);
+    var beatText = beat === 'All' ? 'All Beats' : 'Beat: ' + beat;
+    document.getElementById('summaryBox').textContent = beatText + ' | Login Total: ' + totalForLogin + ' | Showing: ' + totalForFiltered + ' | Visited: ' + visitedFiltered + ' | Geofencing Validation: ' + geoValidationFiltered + ' | Pending: ' + pendingFiltered;
+
+    renderShopCards(filteredOutlets);
+    drawMarkers(filteredOutlets);
+  }
+
+  function renderShopCards(list) {
+    var container = document.getElementById('shops');
+    container.innerHTML = '';
+    if (!list.length) { container.innerHTML = '<div class="note-box">No outlets found for this login/filter.</div>'; return; }
+
+    list.forEach(function(shop, idx) {
+      var visited = isVisitedOutlet(shop);
+      var geoValidation = isGeofencingValidationOutlet(shop) && !isClosedOutlet(shop);
+      var closed = isClosedOutlet(shop);
+      var mapsLink = (shop.latitude && shop.longitude) ? '<a href="https://www.google.com/maps?q=' + escapeAttr(shop.latitude) + ',' + escapeAttr(shop.longitude) + '" target="_blank">Open Maps</a>' : '-';
+      var card = document.createElement('div');
+      card.className = 'shop-card ' + (closed ? 'closed' : (visited ? 'verified' : ''));
+      var statusLabel = closed ? 'Closed last time - Need Revisit' : (visited ? 'VISITED' : 'PENDING');
+      var statusClass = closed ? 'pill-red' : (visited ? 'pill-green' : 'pill-red');
+      var buttonLabel = closed ? 'Closed last time - Need Revisit' : (visited ? 'RE-VISIT' : 'VISIT');
+      var geoValidationPill = geoValidation
+        ? '<span class="pill pill-green">GEOFENCING VALIDATION</span>'
+        : '';
+      card.innerHTML =
+        '<strong style="font-size:1.18rem;">' + escapeHtml(shop.outletName || '-') + '</strong>' +
+        '<div><span class="pill ' + statusClass + '">' + statusLabel + '</span>' +
+        geoValidationPill +
+        '<span class="pill pill-blue">' + escapeHtml(shop.type || '-') + '</span></div>' +
+        '<div class="shop-meta">' +
+          '<div>RTR: ' + escapeHtml(shop.rtrCode || '-') + '</div>' +
+          '<div>Unique: ' + escapeHtml(shop.uniqueCode || '-') + '</div>' +
+          '<div>Route: ' + escapeHtml(shop.routeCode || '-') + '</div>' +
+          '<div>Maps: ' + mapsLink + '</div>' +
+          '<div>Phone: ' + (shop.phoneLast4 ? 'xxxxxx' + escapeHtml(shop.phoneLast4) : '-') + '</div>' +
+        '</div>' +
+        '<div style="margin-top:12px;"><button type="button" onclick="openFormByFilteredIndex(' + idx + ')">' + buttonLabel + '</button></div>';
+      container.appendChild(card);
+    });
+  }
+
+  function initMapBase() {
+    if (map) map.remove();
+    map = L.map('map', { zoomControl: true }).setView([20.5937, 78.9629], 5);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+  }
+
+  function toggleMapSize() {
+    mapExpanded = !mapExpanded;
+    document.getElementById('mapShell').classList.toggle('map-expanded', mapExpanded);
+    document.getElementById('mapToggleBtn').textContent = mapExpanded ? 'Collapse Map' : 'Enlarge Map';
+    setTimeout(function() { if (map) map.invalidateSize(); }, 220);
+  }
+
+  function drawMarkers(list) {
+    if (!map) return;
+    outletLayers.forEach(function(layer) { try { map.removeLayer(layer); } catch(e) {} });
+    outletLayers = [];
+
+    var outletPointLayers = [];
+
+    list.forEach(function(shop) {
+      var lat = parseFloat(shop.latitude);
+      var lng = parseFloat(shop.longitude);
+      if (isNaN(lat) || isNaN(lng)) return;
+      var color = getMarkerColorForStatus(shop.verified, shop.shopStatus);
+      var icon = L.divIcon({ html: '<div style="background:' + color + '; width:22px; height:22px; border-radius:50%; border:3px solid white; box-shadow:0 1px 4px rgba(0,0,0,0.35);"></div>', iconSize: [22, 22], className: '' });
+      var marker = L.marker([lat, lng], { icon: icon }).addTo(map).bindPopup('<b>' + escapeHtml(shop.outletName || '-') + '</b><br>RTR: ' + escapeHtml(shop.rtrCode || '-') + '<br>Route: ' + escapeHtml(shop.routeCode || '-'));
+      outletLayers.push(marker);
+      outletPointLayers.push(marker);
+    });
+
+    if (currentLocation) {
+      var me = L.marker([currentLocation.lat, currentLocation.lng], { icon: L.divIcon({ html: '<div style="background:#0066cc; width:24px; height:24px; border-radius:50%; border:4px solid white; box-shadow:0 0 0 4px rgba(0,102,204,0.25);"></div>', iconSize: [24,24], className: '' }) }).addTo(map).bindPopup('You are here');
+      outletLayers.push(me);
+    }
+
+    if (outletPointLayers.length) {
+      var group = L.featureGroup(outletPointLayers);
+      var bounds = group.getBounds();
+      if (outletPointLayers.length === 1) {
+        map.setView(bounds.getCenter(), 17);
+      } else {
+        map.fitBounds(bounds.pad(0.22));
+      }
+    } else {
+      map.setView([20.5937, 78.9629], 5);
+    }
+  }
+
+  function openFormByFilteredIndex(idx) {
+    var shop = filteredOutlets[idx];
+    if (!shop) return;
+    openForm(shop, null);
+  }
+
+  function openForm(shop, verifiedLocation) {
+    outletTimerStart = new Date();
+    auditSubmissionInFlight = false;
+    currentOutlet = shop;
+    otpApproved = false;
+    if (login && login.region) {
+      setActiveSupportPhonesFromConfig(login.region);
+      refreshSupportPhones(login.region, true);
+    }
+    geofenceReverifyRequested = !!(verifiedLocation && verifiedLocation.reverifyRequested);
+    document.getElementById('auditForm').reset();
+    hideAllErrors(); clearFieldErrors();
+    clearPhoto('fileBannerPhoto', 'previewBannerPhoto');
+    clearPhoto('fileBatchPhoto', 'previewBatchPhoto');
+    document.getElementById('otpSuccess').style.display = 'none';
+    document.getElementById('otpError').style.display = 'none';
+    var maskedPhone = shop.phoneLast4 ? ('xxxxxx' + shop.phoneLast4) : '-';
+    document.getElementById('maskedPhoneText').textContent = maskedPhone;
+    document.getElementById('shopkeeperPhone').disabled = false;
+    document.getElementById('numberChangedCheck').checked = false;
+    document.getElementById('newShopkeeperPhone').value = '';
+    document.getElementById('enteredShopName').value = '';
+    document.getElementById('geofenceOkBox').style.display = 'none';
+    document.getElementById('geofenceReverifyBox').style.display = 'none';
+    toggleNumberChanged(false);
+    toggleShopStatusFlow(false);
+    document.getElementById('outletNameDisplay').value = shop.outletName || '';
+    document.getElementById('rtrCodeDisplay').value = shop.rtrCode || '';
+    document.getElementById('uniqueCodeDisplay').value = shop.uniqueCode || '';
+    document.getElementById('routeCodeDisplay').value = shop.routeCode || '';
+    document.getElementById('smNameDisplay').value = shop.smName || '';
+    document.getElementById('submissionTimeDisplay').value = new Date().toLocaleString();
+    document.getElementById('liveLatDisplay').value = '';
+    document.getElementById('liveLongDisplay').value = '';
+    document.getElementById('distanceDisplay').value = 'Checking...';
+    document.getElementById('geofenceReverifyBox').textContent = 'Checking live location for Geofencing Validation...';
+    document.getElementById('geofenceReverifyBox').style.display = 'block';
+    lockBodyScroll();
+    document.getElementById('formModal').style.display = 'block';
+    document.getElementById('formModal').scrollTop = 0;
+    fillLiveLocationForForm(shop, verifiedLocation);
+  }
+
+  function fillLiveLocationForForm(shop, verifiedLocation) {
+    if (verifiedLocation && isFinite(Number(verifiedLocation.distance))) {
+      setVerifiedFormLocation(verifiedLocation.lat, verifiedLocation.lng, verifiedLocation.distance, verifiedLocation.accuracy);
+      return;
+    }
+    if (!navigator.geolocation) { setLocationFallback(); return; }
+    navigator.geolocation.getCurrentPosition(function(pos) {
+      var liveLat = pos.coords.latitude;
+      var liveLng = pos.coords.longitude;
+      var sLat = parseFloat(shop.latitude);
+      var sLng = parseFloat(shop.longitude);
+      if (isNaN(sLat) || isNaN(sLng)) { setLocationFallback(); return; }
+      setVerifiedFormLocation(liveLat, liveLng, calcDistance(sLat, sLng, liveLat, liveLng), Number(pos.coords.accuracy || 0));
+    }, setLocationFallback, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  }
+
+  function setVerifiedFormLocation(liveLat, liveLng, distance, accuracy) {
+    currentLocation = {
+      lat: Number(liveLat),
+      lng: Number(liveLng),
+      accuracy: isFinite(Number(accuracy)) ? Number(accuracy) : (currentLocation && isFinite(Number(currentLocation.accuracy)) ? Number(currentLocation.accuracy) : 0),
+      capturedAt: new Date().getTime()
+    };
+    distance = Math.max(0, Number(distance));
+    geofenceReverifyRequested = !isInsideGeofence(distance);
+    document.getElementById('liveLatDisplay').value = Number(liveLat).toFixed(8);
+    document.getElementById('liveLongDisplay').value = Number(liveLng).toFixed(8);
+    document.getElementById('distanceDisplay').value = distance.toFixed(1);
+
+    var okBox = document.getElementById('geofenceOkBox');
+    var reverifyBox = document.getElementById('geofenceReverifyBox');
+    if (okBox) {
+      okBox.textContent = 'Location verified: ' + distance.toFixed(0) + ' m from outlet (maximum ' + GEOFENCE_MAX_METERS + ' m).';
+      okBox.style.display = isInsideGeofence(distance) ? 'block' : 'none';
+    }
+    if (reverifyBox) {
+      reverifyBox.textContent = 'Geofencing Validation: you are ' + distance.toFixed(0) + ' m from the outlet (allowed up to ' + GEOFENCE_MAX_METERS + ' m). You can continue the audit normally.';
+      reverifyBox.style.display = geofenceReverifyRequested ? 'block' : 'none';
+    }
+  }
+
+  function setLocationFallback() {
+    geofenceReverifyRequested = true;
+    currentLocation = null;
+    document.getElementById('liveLatDisplay').value = 'N/A';
+    document.getElementById('liveLongDisplay').value = 'N/A';
+    document.getElementById('distanceDisplay').value = 'N/A';
+    var okBox = document.getElementById('geofenceOkBox');
+    var reverifyBox = document.getElementById('geofenceReverifyBox');
+    if (okBox) okBox.style.display = 'none';
+    if (reverifyBox) {
+      reverifyBox.textContent = 'Geofencing Validation: location is unavailable or permission is off. You can continue the audit normally.';
+      reverifyBox.style.display = 'block';
+    }
+  }
+
+  function closeForm() {
+    stopLiteCamera();
+    outletTimerStart = null;
+    auditSubmissionInFlight = false;
+    document.getElementById('formModal').style.display = 'none';
+    geofenceReverifyRequested = false;
+    unlockBodyScroll();
+  }
+
+  function verifyOtp() {
+    hideAllErrors(); clearFieldErrors();
+    if (!currentOutlet) return;
+    var verifyingOutlet = currentOutlet;
+    var numberChanged = isNumberChanged();
+    var phone = document.getElementById('shopkeeperPhone').value.trim();
+    var newPhone = document.getElementById('newShopkeeperPhone').value.trim();
+    var otp = document.getElementById('otpInput').value.trim();
+
+    if (!numberChanged && !phone) return showErrorAndJump('phoneError', document.getElementById('shopkeeperPhone'));
+    if (numberChanged && !newPhone) return showErrorAndJump('newPhoneError', document.getElementById('newShopkeeperPhone'));
+    if (!otp) return showOtpError('Enter Delivery Code. Please contact ' + getSupportText() + '.');
+
+    document.getElementById('verifyOtpBtn').disabled = true;
+    document.getElementById('verifyOtpBtn').textContent = 'VERIFYING...';
+
+    liteRunner()
+    .withSuccessHandler(function(res) {
+        document.getElementById('verifyOtpBtn').disabled = false;
+        document.getElementById('verifyOtpBtn').textContent = 'VERIFY DELIVERY CODE';
+        if (currentOutlet !== verifyingOutlet || phone !== document.getElementById('shopkeeperPhone').value.trim() || newPhone !== document.getElementById('newShopkeeperPhone').value.trim() || otp !== document.getElementById('otpInput').value.trim() || numberChanged !== isNumberChanged()) return;
+        if (res && res.ok) {
+          otpApproved = true;
+          document.getElementById('otpError').style.display = 'none';
+          document.getElementById('otpSuccess').textContent = res.message || 'Correct Delivery Code approved.';
+          document.getElementById('otpSuccess').style.display = 'block';
+        } else {
+          otpApproved = false;
+          showOtpError((res && res.message) || ('Delivery Code is wrong. Please contact ' + getSupportText() + '.'));
+        }
+      })
+    .withFailureHandler(function(err) {
+        document.getElementById('verifyOtpBtn').disabled = false;
+        document.getElementById('verifyOtpBtn').textContent = 'VERIFY DELIVERY CODE';
+        otpApproved = false;
+        showOtpError(getErrorMessage(err));
+      })
+    .validateOtpForOutlet({
+        region: login.region,
+        sourceSheet: currentOutlet.sourceSheet,
+        sourceRow: currentOutlet.sourceRow,
+        uniqueCode: currentOutlet.uniqueCode,
+        rtrCode: currentOutlet.rtrCode,
+        outletName: currentOutlet.outletName,
+        loginSmName: login.smName,
+        loginSmNo: login.smNo || '',
+        phone: phone,
+        numberChanged: numberChanged,
+        newShopkeeperPhone: newPhone,
+        otp: otp
+      });
+  }
+
+  function showOtpError(message) {
+    var err = document.getElementById('otpError');
+    err.textContent = message || ('Delivery Code is wrong. Please contact ' + getSupportText() + '.');
+    err.style.display = 'block';
+    document.getElementById('otpSuccess').style.display = 'none';
+  }
+
+  function isNumberChanged() {
+    var el = document.getElementById('numberChangedCheck');
+    return !!(el && el.checked);
+  }
+
+  function toggleNumberChanged(shouldReset) {
+    var changed = isNumberChanged();
+    var box = document.getElementById('numberChangedBox');
+    var phone = document.getElementById('shopkeeperPhone');
+    var newPhone = document.getElementById('newShopkeeperPhone');
+    var help = document.getElementById('numberChangedHelp');
+
+    if (box) box.style.display = changed ? 'block' : 'none';
+    if (phone) {
+      phone.disabled = changed;
+      if (changed) phone.value = '';
+    }
+    if (!changed && newPhone) newPhone.value = '';
+    if (help) help.textContent = 'If number has changed, enter the new number and call ' + getSupportText() + ' for the correct Delivery Code.';
+
+    if (shouldReset !== false) resetOtpApproval();
+  }
+
+  function isOpenShopStatus() {
+    return getRadioValue('Shop_Status') === 'Open';
+  }
+
+  function toggleShopStatusFlow(shouldReset) {
+    stopLiteCamera();
+    var status = getRadioValue('Shop_Status');
+    var open = status === 'Open';
+    var closedOrDoesNotExist = status === 'Closed' || status === "Doesn't exist";
+
+    var metaBlock = document.getElementById('openOnlyMetaBlock');
+    var shopNameBlock = document.getElementById('openShopNameBlock');
+    var bannerBlock = document.getElementById('blockBannerPhoto');
+    var batchBlock = document.getElementById('blockBatchPhoto');
+    var deliveryBlock = document.getElementById('deliveryVerificationBlock');
+
+    if (metaBlock) metaBlock.style.display = closedOrDoesNotExist ? 'none' : 'block';
+    if (shopNameBlock) shopNameBlock.style.display = open ? 'block' : 'none';
+    if (bannerBlock) bannerBlock.style.display = open ? 'block' : 'none';
+    if (batchBlock) batchBlock.style.display = open ? 'block' : 'none';
+    if (deliveryBlock) deliveryBlock.style.display = open ? 'block' : 'none';
+
+    if (closedOrDoesNotExist) {
+      var enteredShopName = document.getElementById('enteredShopName');
+      if (enteredShopName) enteredShopName.value = '';
+      clearPhoto('fileBannerPhoto', 'previewBannerPhoto');
+      clearPhoto('fileBatchPhoto', 'previewBatchPhoto');
+      var numberChanged = document.getElementById('numberChangedCheck');
+      var newPhone = document.getElementById('newShopkeeperPhone');
+      var phone = document.getElementById('shopkeeperPhone');
+      var deliveryCode = document.getElementById('otpInput');
+      if (numberChanged) numberChanged.checked = false;
+      if (newPhone) newPhone.value = '';
+      if (phone) phone.value = '';
+      if (deliveryCode) deliveryCode.value = '';
+      toggleNumberChanged(false);
+      resetOtpApproval();
+    } else if (shouldReset !== false) {
+      resetOtpApproval();
+    }
+  }
+
+  function resetOtpApproval() {
+    otpApproved = false;
+    document.getElementById('otpSuccess').style.display = 'none';
+    document.getElementById('otpError').style.display = 'none';
+  }
+
+  function submitForm(e) {
+    e.preventDefault();
+    hideAllErrors(); clearFieldErrors();
+    if (!validateForm()) return;
+    submitValidatedAudit();
+  }
+
+  function submitValidatedAudit() {
+    if (auditSubmissionInFlight) return;
+    if (!outletTimerStart) { alert('Outlet timer was not started. Reopen the outlet.'); return; }
+    var payload = collectPayload();
+    var submissionEnd = new Date();
+    payload.startTime = outletTimerStart.toISOString();
+    payload.endTime = submissionEnd.toISOString();
+    auditSubmissionInFlight = true;
+    if (isOpenShopStatus()) {
+      showUploadProgress('Uploading photos...', 1, 'Do not close the app.');
+      runUploadProgressTo(90, 'Saving audit...', geofenceReverifyRequested
+        ? 'Photos are being saved with Geofencing Validation.'
+        : 'Banner photo, batch photo and Delivery Code approval are being saved.');
+    } else {
+      showUploadProgress('Saving audit...', 1, 'Remarks are being saved.');
+      runUploadProgressTo(90, 'Saving audit...', geofenceReverifyRequested
+        ? 'Status is being saved with Geofencing Validation.'
+        : 'Closed / Does not exist status is being saved.');
+    }
+    liteRunner()
+    .withSuccessHandler(function(res) {
+        clearDraft();
+        finishUploadProgress('Audit saved.', 'Updating this outlet on screen.');
+        setTimeout(function() {
+          closeForm();
+          applyLocalSubmissionSuccess(res);
+          var successText = (res && res.geofenceReverifyRequested)
+            ? 'Audit saved successfully. Geofencing Validation recorded.'
+            : 'Audit saved successfully.';
+          showSuccessOverlay(successText);
+          refreshVisitCountsFromServer();
+        }, 300);
+      })
+    .withFailureHandler(function(err) {
+        auditSubmissionInFlight = false;
+        hideUploadProgress();
+        var message = getErrorMessage(err);
+        alert(/Server busy|Lock timeout/i.test(message) ? 'Server busy. Your form and photos are still on screen. Please wait a few seconds and submit again.' : 'Save failed: ' + message);
+      })
+    .submitAudit(payload);
+  }
+
+  function sameOutletIdentity(a, b) {
+    function key(v) { return String(v || '').trim().toLowerCase(); }
+    return !!(a && b && (key(b.uniqueCode) || key(b.rtrCode)) &&
+      key(a.sourceSheet) === key(b.sourceSheet) &&
+      key(a.uniqueCode) === key(b.uniqueCode) && key(a.rtrCode) === key(b.rtrCode));
+  }
+
+  function applyLocalSubmissionSuccess(res) {
+    if (!currentOutlet) return;
+
+    var needsReverify = !!(res && (res.geofenceReverifyRequested || res.geofenceStatus === 'Reverification Required'));
+    for (var i = 0; i < outlets.length; i++) {
+      if (sameOutletIdentity(outlets[i], currentOutlet)) {
+        outlets[i].verified = 'Yes';
+        outlets[i].markerColor = getMarkerColorForStatus('Yes', getRadioValue('Shop_Status'));
+        outlets[i].geofenceStatus = needsReverify ? 'Reverification Required' : 'Within Range';
+        outlets[i].shopStatus = getRadioValue('Shop_Status');
+        outlets[i].lastSubmissionTime = new Date().toLocaleString();
+        if (res && isFinite(Number(res.distanceMeters))) outlets[i].distanceMeters = Number(res.distanceMeters);
+        break;
+      }
+    }
+
+    // Live outlet data only; do not persist stale rows.
+    populateBeatFilter();
+    renderOutlets();
+  }
+
+  function showSuccessOverlay(message) {
+    var overlay = document.getElementById('successOverlay');
+    var msg = document.getElementById('successMessage');
+    if (msg) msg.textContent = message || 'Audit saved successfully.';
+    if (overlay) overlay.style.display = 'flex';
+    setTimeout(function() { hideSuccessOverlay(); }, 2200);
+  }
+
+  function hideSuccessOverlay() {
+    var overlay = document.getElementById('successOverlay');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function validateForm() {
+    var shopStatus = getRadioValue('Shop_Status');
+    if (!shopStatus) return showErrorAndJump('shopStatusError', document.getElementById('shopStatusGroup'));
+
+    if (!isOpenShopStatus()) {
+      var closedRemarks = document.getElementById('remarks').value.trim();
+      if (!closedRemarks) return showErrorAndJump('remarksRequiredError', document.getElementById('remarks'));
+      if (!hasValidFormLocation()) markLocationForReverification();
+      return true;
+    }
+
+    var enteredShopName = document.getElementById('enteredShopName').value.trim();
+    if (!enteredShopName) return showErrorAndJump('shopNameError', document.getElementById('enteredShopName'));
+    if (!getPreviewSrc('previewBannerPhoto')) return showErrorAndJump('bannerPhotoError', document.getElementById('blockBannerPhoto'));
+    if (!getPreviewSrc('previewBatchPhoto')) return showErrorAndJump('batchPhotoError', document.getElementById('blockBatchPhoto'));
+
+    if (!hasValidFormLocation()) markLocationForReverification();
+
+    var numberChanged = isNumberChanged();
+    var phone = document.getElementById('shopkeeperPhone').value.trim();
+    var newPhone = document.getElementById('newShopkeeperPhone').value.trim();
+
+    if (!numberChanged && !phone) return showErrorAndJump('phoneError', document.getElementById('shopkeeperPhone'));
+    if (numberChanged && !newPhone) return showErrorAndJump('newPhoneError', document.getElementById('newShopkeeperPhone'));
+    if (!otpApproved) return showErrorAndJump('otpRequiredError', document.getElementById('otpInput'));
+    return true;
+  }
+
+  function collectPayload() {
+    var numberChanged = isNumberChanged();
+    return {
+      region: login.region,
+      loginSmName: login.smName,
+      loginSmNo: login.smNo || '',
+      sourceSheet: currentOutlet.sourceSheet,
+      sourceRow: currentOutlet.sourceRow,
+      uniqueCode: currentOutlet.uniqueCode,
+      rtrCode: currentOutlet.rtrCode,
+      outletName: currentOutlet.outletName,
+      shopStatus: getRadioValue('Shop_Status'),
+      enteredShopName: document.getElementById('enteredShopName').value.trim(),
+      liveLat: document.getElementById('liveLatDisplay').value || '',
+      liveLong: document.getElementById('liveLongDisplay').value || '',
+      distanceMeters: document.getElementById('distanceDisplay').value || '',
+      gpsAccuracyMeters: currentLocation && isFinite(Number(currentLocation.accuracy)) ? Math.round(Number(currentLocation.accuracy) * 10) / 10 : '',
+      geofenceReverifyRequested: geofenceReverifyRequested,
+      shopkeeperPhone: document.getElementById('shopkeeperPhone').value.trim(),
+      numberChanged: numberChanged,
+      newShopkeeperPhone: document.getElementById('newShopkeeperPhone').value.trim(),
+      otp: document.getElementById('otpInput').value.trim(),
+      remarks: document.getElementById('remarks').value.trim(),
+      photoBanner: getPreviewSrc('previewBannerPhoto'),
+      photoBatchBox: getPreviewSrc('previewBatchPhoto'),
+      userAgent: navigator.userAgent || ''
+    };
+  }
+
+  var liteStream = null, liteGeneration = 0, liteActive = '';
+  function stopLiteCamera() {
+    liteGeneration++;
+    if (liteStream) liteStream.getTracks().forEach(function(t){t.stop();});
+    liteStream = null; liteActive = '';
+    ['Banner','Batch'].forEach(function(k){
+      var v = document.getElementById('liteVideo'+k);
+      v.pause(); v.srcObject = null; v.style.display = 'none';
+      document.getElementById('liteCapture'+k).style.display = 'none';
+      document.getElementById('liteCancel'+k).style.display = 'none';
+    });
+  }
+  async function startLiteCamera(k) {
+    stopLiteCamera();
+    var generation = liteGeneration;
+    document.getElementById('liteCancel'+k).style.display = 'block';
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera API unavailable in this browser context.');
+      var s = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:12,max:15}}});
+      if (generation !== liteGeneration) {s.getTracks().forEach(function(t){t.stop();});return;}
+      liteStream=s; liteActive=k;
+      var v=document.getElementById('liteVideo'+k);
+      v.srcObject=s; v.style.display='block'; await v.play();
+      if(generation===liteGeneration) document.getElementById('liteCapture'+k).style.display='block';
+    } catch(e) {
+      if(generation!==liteGeneration)return;
+      stopLiteCamera();
+      var policy=document.permissionsPolicy || document.featurePolicy;
+      var blocked=policy && policy.allowsFeature && !policy.allowsFeature('camera');
+      alert(blocked ? 'Camera blocked by the hosting page permissions policy. Site permission alone cannot override this restriction.' : 'Camera error: '+e.message);
+    }
+  }
+  function captureLite(k) {
+    var v=document.getElementById('liteVideo'+k);
+    if(liteActive!==k || !v.videoWidth || v.readyState<2){alert('Wait for camera preview.');return;}
+    var c=document.createElement('canvas');
+    try {
+      var scale=Math.min(1,PHOTO_MAX_SIDE/Math.max(v.videoWidth,v.videoHeight));
+      c.width=Math.max(1,Math.round(v.videoWidth*scale));c.height=Math.max(1,Math.round(v.videoHeight*scale));
+      c.getContext('2d',{alpha:false}).drawImage(v,0,0,c.width,c.height);
+      stopLiteCamera();
+      var data=watermarkCanvas(c), p=document.getElementById('preview'+k+'Photo');
+      p.src=data;p.style.display='block';saveDraft();
+    } catch(e){stopLiteCamera();alert('Capture failed: '+e.message);}
+    finally {c.width=0;c.height=0;}
+  }
+  window.addEventListener('pagehide',stopLiteCamera);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)stopLiteCamera();});
+
+  function watermarkCanvas(canvas) {
+    var ctx = canvas.getContext('2d');
+    var outletEl = document.getElementById('outletNameDisplay');
+    var distEl = document.getElementById('distanceDisplay');
+    var text = (outletEl ? outletEl.value : 'N/A') + ' | ' +
+               (login ? login.label : 'N/A') + ' | ' +
+               new Date().toLocaleString() + ' | ' +
+               (distEl ? distEl.value : 'N/A') + 'm';
+
+    var fontSize = Math.max(20, Math.floor(canvas.width * 0.028));
+    var padding = Math.max(16, Math.floor(canvas.width * 0.018));
+    ctx.font = 'bold ' + fontSize + 'px Arial';
+    ctx.lineWidth = Math.max(4, Math.floor(fontSize * 0.16));
+    ctx.strokeStyle = 'black';
+    ctx.fillStyle = 'white';
+    var y = canvas.height - padding;
+    ctx.strokeText(text, padding, y);
+    ctx.fillText(text, padding, y);
+
+    var dataUrl;
+    try { dataUrl = canvas.toDataURL('image/jpeg', PHOTO_JPEG_QUALITY); }
+    finally { canvas.width = 0; canvas.height = 0; }
+    return dataUrl;
+  }
+
+  function clearPhoto(fileId, previewId) {
+    stopLiteCamera();
+    var fi = document.getElementById(fileId);
+    var pv = document.getElementById(previewId);
+    if (fi) fi.value = '';
+    if (pv) { pv.src = ''; pv.style.display = 'none'; }
+  }
+
+  function getPreviewSrc(previewId) {
+    var img = document.getElementById(previewId);
+    return img && img.src && img.src.indexOf('data:image') === 0 ? img.src : '';
+  }
+
+  function saveDraft() {}
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch(e) {} }
+  function restoreDraftIfAny() {}
+
+  function lockBodyScroll() { savedScrollY = window.scrollY || document.documentElement.scrollTop || 0; document.body.classList.add('modal-open'); document.body.style.top = '-' + savedScrollY + 'px'; }
+  function unlockBodyScroll() { document.body.classList.remove('modal-open'); var y = savedScrollY; document.body.style.top = ''; window.scrollTo(0, y); }
+
+  function clampPercent(value) {
+    value = Number(value);
+    if (!isFinite(value)) value = 1;
+    if (value < 1) return 1;
+    if (value > 100) return 100;
+    return Math.round(value);
+  }
+
+  function setPageProgress(percent, message, subText) {
+    pageProgressValue = clampPercent(percent);
+    var percentEl = document.getElementById('loaderPercent');
+    var barEl = document.getElementById('loaderBar');
+    var textEl = document.getElementById('loaderText');
+    var subEl = document.getElementById('loaderSub');
+    if (percentEl) percentEl.textContent = pageProgressValue + '%';
+    if (barEl) barEl.style.width = pageProgressValue + '%';
+    if (message && textEl) textEl.textContent = message;
+    if (subText && subEl) subEl.textContent = subText;
+  }
+
+  function showPageLoader(message, percent, subText) {
+    clearInterval(pageProgressTimer);
+    pageProgressTimer = null;
+    var overlay = document.getElementById('loading');
+    if (overlay) overlay.style.display = 'flex';
+    setPageProgress(percent || 1, message || 'Loading...', subText || 'Please wait.');
+  }
+
+  function runPageProgressTo(targetPercent, message, subText) {
+    targetPercent = clampPercent(targetPercent);
+    if (message || subText) setPageProgress(pageProgressValue, message, subText);
+    clearInterval(pageProgressTimer);
+    pageProgressTimer = setInterval(function() {
+      if (pageProgressValue >= targetPercent) { clearInterval(pageProgressTimer); pageProgressTimer = null; return; }
+      setPageProgress(pageProgressValue + 1);
+    }, 180);
+  }
+
+  function finishPageLoader(message, subText) {
+    clearInterval(pageProgressTimer);
+    pageProgressTimer = null;
+    setPageProgress(100, message || 'Done.', subText || 'Ready.');
+    setTimeout(function() { hidePageLoader(); }, 350);
+  }
+
+  function hidePageLoader() {
+    clearInterval(pageProgressTimer);
+    pageProgressTimer = null;
+    var overlay = document.getElementById('loading');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function setUploadProgress(percent, message, subText) {
+    uploadProgressValue = clampPercent(percent);
+    var percentEl = document.getElementById('uploadPercent');
+    var barEl = document.getElementById('uploadBar');
+    var textEl = document.getElementById('uploadText');
+    var subEl = document.getElementById('uploadSub');
+    if (percentEl) percentEl.textContent = uploadProgressValue + '%';
+    if (barEl) barEl.style.width = uploadProgressValue + '%';
+    if (message && textEl) textEl.textContent = message;
+    if (subText && subEl) subEl.textContent = subText;
+  }
+
+  function showUploadProgress(message, percent, subText) {
+    clearInterval(uploadProgressTimer);
+    uploadProgressTimer = null;
+    var overlay = document.getElementById('uploadOverlay');
+    if (overlay) overlay.style.display = 'flex';
+    setUploadProgress(percent || 1, message || 'Uploading...', subText || 'Do not close the app.');
+  }
+
+  function runUploadProgressTo(targetPercent, message, subText) {
+    targetPercent = clampPercent(targetPercent);
+    if (message || subText) setUploadProgress(uploadProgressValue, message, subText);
+    clearInterval(uploadProgressTimer);
+    uploadProgressTimer = setInterval(function() {
+      if (uploadProgressValue >= targetPercent) { clearInterval(uploadProgressTimer); uploadProgressTimer = null; return; }
+      setUploadProgress(uploadProgressValue + 1);
+    }, 220);
+  }
+
+  function finishUploadProgress(message, subText) {
+    clearInterval(uploadProgressTimer);
+    uploadProgressTimer = null;
+    setUploadProgress(100, message || 'Saved.', subText || 'Done.');
+    setTimeout(function() { hideUploadProgress(); }, 250);
+  }
+
+  function hideUploadProgress() {
+    clearInterval(uploadProgressTimer);
+    uploadProgressTimer = null;
+    var overlay = document.getElementById('uploadOverlay');
+    if (overlay) overlay.style.display = 'none';
+  }
+
+  function showOverlay(show) {
+    if (show) showUploadProgress('Saving audit...', 1, 'Do not close the app.');
+    else hideUploadProgress();
+  }
+
+  function showErrorAndJump(errorId, targetEl) {
+    hideAllErrors();
+    var err = document.getElementById(errorId);
+    if (err) err.style.display = 'block';
+    focusField(targetEl);
+    return false;
+  }
+
+  function hideAllErrors() {
+    var els = document.querySelectorAll('.error-msg');
+    for (var i = 0; i < els.length; i++) els[i].style.display = 'none';
+  }
+
+  function clearFieldErrors() {
+    var els = document.querySelectorAll('.field-error');
+    for (var i = 0; i < els.length; i++) els[i].classList.remove('field-error');
+  }
+
+  function focusField(el) {
+    if (!el) return;
+    clearFieldErrors();
+    el.classList.add('field-error');
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el.focus) setTimeout(function() { el.focus(); }, 250);
+  }
+
+  function getRadioValue(name) {
+    var selected = document.querySelector('input[name="' + name + '"]:checked');
+    return selected ? selected.value : '';
+  }
+
+  function isInsideGeofence(distance) {
+    if (distance === null || distance === undefined || String(distance).trim() === '') return false;
+    var d = Number(distance);
+    var maxMeters = Number(GEOFENCE_MAX_METERS);
+    if (!isFinite(maxMeters) || maxMeters < 0) maxMeters = 100;
+    return isFinite(d) && d >= 0 && d <= maxMeters;
+  }
+
+  function hasValidFormLocation() {
+    var liveLatEl = document.getElementById('liveLatDisplay');
+    var liveLngEl = document.getElementById('liveLongDisplay');
+    var distanceEl = document.getElementById('distanceDisplay');
+    if (!liveLatEl || !liveLngEl || !distanceEl) return false;
+
+    var liveLatText = String(liveLatEl.value || '').trim();
+    var liveLngText = String(liveLngEl.value || '').trim();
+    var distanceText = String(distanceEl.value || '').trim();
+    if (!liveLatText || !liveLngText || !distanceText) return false;
+
+    var liveLat = Number(liveLatText);
+    var liveLng = Number(liveLngText);
+    var distance = Number(distanceText);
+    return isFinite(liveLat) && isFinite(liveLng) && isFinite(distance) && distance >= 0;
+  }
+
+  function markLocationForReverification() {
+    geofenceReverifyRequested = true;
+    currentLocation = null;
+    var liveLatEl = document.getElementById('liveLatDisplay');
+    var liveLngEl = document.getElementById('liveLongDisplay');
+    var distanceEl = document.getElementById('distanceDisplay');
+    if (liveLatEl && (!String(liveLatEl.value || '').trim() || !isFinite(Number(liveLatEl.value)))) liveLatEl.value = 'N/A';
+    if (liveLngEl && (!String(liveLngEl.value || '').trim() || !isFinite(Number(liveLngEl.value)))) liveLngEl.value = 'N/A';
+    if (distanceEl && (!String(distanceEl.value || '').trim() || !isFinite(Number(distanceEl.value)))) distanceEl.value = 'N/A';
+
+    var okBox = document.getElementById('geofenceOkBox');
+    var reverifyBox = document.getElementById('geofenceReverifyBox');
+    if (okBox) okBox.style.display = 'none';
+    if (reverifyBox) {
+      reverifyBox.textContent = 'Geofencing Validation: location is unavailable or N/A. You can continue the audit normally.';
+      reverifyBox.style.display = 'block';
+    }
+  }
+
+  function calcDistance(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var dLat = (lat2 - lat1) * Math.PI / 180;
+    var dLon = (lon2 - lon1) * Math.PI / 180;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function getMarkerColorForStatus(status, shopStatus) {
+    if (String(shopStatus || '').trim().toLowerCase() === 'closed') return '#dc2626';
+    status = String(status || '');
+    if (status === 'Yes') return 'green';
+    if (status === 'Reverify') return 'green';
+    return '#dc2626';
+  }
+
+  function refreshVisitCountsFromServer() {
+    if (!login) {
+      updateVisitCounters();
+      return;
+    }
+
+    var seq = ++visitCountRequestSeq;
+    liteRunner()
+    .withSuccessHandler(function(res) {
+        if (seq !== visitCountRequestSeq) return;
+        if (!res || !res.ok) {
+          updateVisitCounters();
+          return;
+        }
+        var todayEl = document.getElementById('todayCountBox');
+        var lifetimeEl = document.getElementById('lifetimeCountBox');
+        if (todayEl) todayEl.textContent = Number(res.today || 0);
+        if (lifetimeEl) lifetimeEl.textContent = Number(res.lifetime || 0);
+      })
+    .withFailureHandler(function() {
+        if (seq !== visitCountRequestSeq) return;
+        updateVisitCounters();
+      })
+    .getVisitCountsForSalesman({ region: login.region, smName: login.smName, smNo: login.smNo });
+  }
+
+  function updateVisitCounters() {
+    var todayEl = document.getElementById('todayCountBox');
+    var lifetimeEl = document.getElementById('lifetimeCountBox');
+    if (!todayEl || !lifetimeEl) return;
+
+    var lifetime = 0;
+    var today = 0;
+    for (var i = 0; i < outlets.length; i++) {
+      var o = outlets[i] || {};
+      if (!isVisitedOutlet(o)) continue;
+      lifetime += 1;
+      if (isTodayDate(o.lastSubmissionTime)) today += 1;
+    }
+
+    todayEl.textContent = today;
+    lifetimeEl.textContent = lifetime;
+  }
+
+  function isTodayDate(value) {
+    var d = parseDateFlexible(value);
+    if (!d) return false;
+    var now = new Date();
+    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  }
+
+  function parseDateFlexible(value) {
+    if (!value) return null;
+    if (value instanceof Date && !isNaN(value.getTime())) return value;
+
+    var text = String(value || '').trim();
+    if (!text) return null;
+
+    var parsed = new Date(text);
+    if (!isNaN(parsed.getTime())) return parsed;
+
+    var m = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})(?:[,\s]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM|am|pm)?)?/);
+    if (!m) return null;
+
+    var day = Number(m[1]);
+    var month = Number(m[2]) - 1;
+    var year = Number(m[3]);
+    if (year < 100) year += 2000;
+    var hour = m[4] ? Number(m[4]) : 0;
+    var minute = m[5] ? Number(m[5]) : 0;
+    var second = m[6] ? Number(m[6]) : 0;
+    var ampm = m[7] ? String(m[7]).toLowerCase() : '';
+    if (ampm === 'pm' && hour < 12) hour += 12;
+    if (ampm === 'am' && hour === 12) hour = 0;
+
+    var dt = new Date(year, month, day, hour, minute, second);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function formatDistance(value) {
+    var d = Number(value);
+    if (!isFinite(d)) return '-';
+    d = Math.max(0, d);
+    if (d < 1000) return d.toFixed(0) + ' m';
+    return (d / 1000).toFixed(2) + ' km';
+  }
+
+  function escapeHtml(value) {
+    return String(value === undefined || value === null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(value) { return escapeHtml(value); }
+
+  function getErrorMessage(err) { return err && err.message ? err.message : String(err || 'Unknown error'); }
+
+  function getCurrentSupportRegion() {
+    if (login && login.region) return login.region;
+    var regionSelect = document.getElementById('regionSelect');
+    return regionSelect ? String(regionSelect.value || '').trim() : '';
+  }
+
+  function setActiveSupportPhonesFromConfig(region) {
+    region = String(region || '').trim();
+    if (!region) return;
+    var map = appConfig && appConfig.supportPhonesByRegion ? appConfig.supportPhonesByRegion : {};
+    var cfg = map[region];
+    if (!cfg) return;
+
+    activeSupportRegion = region;
+    activeSupportPhones = {
+      phone1: String(cfg.phone1 || '').trim(),
+      phone2: String(cfg.phone2 || '').trim(),
+      phone3: String(cfg.phone3 || '').trim()
+    };
+    updateSupportPhoneUI();
+  }
+
+  function refreshSupportPhones(region, quiet) {
+    region = String(region || '').trim();
+    if (!region) return;
+
+    liteRunner()
+      .withSuccessHandler(function(res) {
+        if (!res || !res.ok) return;
+        activeSupportRegion = region;
+        activeSupportPhones = {
+          phone1: String(res.phone1 || '').trim(),
+          phone2: String(res.phone2 || '').trim(),
+          phone3: String(res.phone3 || '').trim()
+        };
+
+        if (!appConfig) appConfig = {};
+        if (!appConfig.supportPhonesByRegion) appConfig.supportPhonesByRegion = {};
+        appConfig.supportPhonesByRegion[region] = {
+          regionCode: res.regionCode || '',
+          phone1: activeSupportPhones.phone1,
+          phone2: activeSupportPhones.phone2,
+          phone3: activeSupportPhones.phone3
+        };
+        updateSupportPhoneUI();
+      })
+      .withFailureHandler(function(err) {
+        if (!quiet) showDebug('Support number refresh failed: ' + getErrorMessage(err));
+      })
+      .getSupportPhones(region);
+  }
+
+  function updateSupportPhoneUI() {
+    var help = document.getElementById('numberChangedHelp');
+    if (help) {
+      help.textContent = 'If number has changed, enter the new number and call ' + getSupportText() + ' for the correct Delivery Code.';
+    }
+  }
+
+  function getSupportText() {
+    var region = getCurrentSupportRegion();
+    var phone1 = '';
+    var phone2 = '';
+    var phone3 = '';
+
+    if (region && activeSupportRegion === region) {
+      phone1 = activeSupportPhones.phone1 || '';
+      phone2 = activeSupportPhones.phone2 || '';
+      phone3 = activeSupportPhones.phone3 || '';
+    }
+
+    if ((!phone1 || !phone2 || !phone3) && appConfig && appConfig.supportPhonesByRegion && region && appConfig.supportPhonesByRegion[region]) {
+      var cfg = appConfig.supportPhonesByRegion[region];
+      phone1 = phone1 || String(cfg.phone1 || '').trim();
+      phone2 = phone2 || String(cfg.phone2 || '').trim();
+      phone3 = phone3 || String(cfg.phone3 || '').trim();
+    }
+
+    return 'Phone 1: ' + (phone1 || 'Not configured') + ' | Phone 2: ' + (phone2 || 'Not configured') + ' | Phone 3: ' + (phone3 || 'Not configured');
+  }
+
+  function showDebug(text) {
+    var box = document.getElementById('debugBox');
+    box.textContent = text;
+    box.style.display = 'block';
+  }
+
+  function hideDebug() {
+    var box = document.getElementById('debugBox');
+    box.textContent = '';
+    box.style.display = 'none';
+  }
 </script>
-
 </body>
 </html>
