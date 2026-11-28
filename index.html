@@ -1254,7 +1254,7 @@
     ['getBootstrapData','getSalesmen','getSupportPhones','getOutletsForSalesman','getVisitCountsForSalesman','validateOtpForOutlet','submitAudit'].forEach(action => {
       runner[action] = async function(...args) {
         try {
-          if (!liteAccessKey) liteAccessKey = (prompt('Enter your personal Camera Lite access key') || '').trim();
+          if (!liteAccessKey) liteAccessKey = (prompt('Enter the common Camera Lite access key') || '').trim();
           if (!liteAccessKey) throw new Error('Access key required. Reload to try again.');
           const res = await fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,args,key:liteAccessKey})});
           if (!res.ok) throw new Error('HTTP '+res.status);
