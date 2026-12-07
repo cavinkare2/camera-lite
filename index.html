@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Outlet Batch Audit - V14</title>
+  <title>Outlet Batch Audit - V17</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
@@ -1193,7 +1193,8 @@
         <img id="previewBatchPhoto" class="preview" alt="">
       </div>
 
-      <div id="deliveryVerificationBlock">
+      <div id="autoApprovalBox" class="geofence-ok">Auto Approved — within 100 m. No phone or Delivery Code required.</div>
+      <div id="deliveryVerificationBlock" style="display:none;">
         <h3>B. Shopkeeper Delivery Code Verification</h3>
         <label>Shopkeeper Phone Number *</label>
         <div class="note-box" id="deliveryCodeInfo">
@@ -1327,6 +1328,7 @@
   var uploadProgressValue = 1;
   var GEOFENCE_MAX_METERS = 100;
   var geofenceReverifyRequested = false;
+  var formDistance = null;
   var activeSupportRegion = '';
   var activeSupportPhones = { phone1: '', phone2: '', phone3: '' };
   var draftRestoredOnce = false;
@@ -1351,7 +1353,7 @@
         appConfig = cfg || {};
         GEOFENCE_MAX_METERS = Number(appConfig.geofenceMaxMeters || 100);
         document.getElementById('appTitle').textContent = appConfig.appTitle || 'Outlet Batch Audit';
-        document.getElementById('versionBadge').textContent = 'Camera Lite | Internal live camera';
+        document.getElementById('versionBadge').textContent = 'Camera Lite | V17 Geofence auto approval';
         renderRegionOptions();
         updateSupportPhoneUI();
         restoreLogin();
@@ -2002,6 +2004,7 @@
   }
 
   function openForm(shop, verifiedLocation) {
+    formDistance = null;
     outletTimerStart = new Date();
     auditSubmissionInFlight = false;
     currentOutlet = shop;
@@ -2067,10 +2070,12 @@
       accuracy: isFinite(Number(accuracy)) ? Number(accuracy) : (currentLocation && isFinite(Number(currentLocation.accuracy)) ? Number(currentLocation.accuracy) : 0),
       capturedAt: new Date().getTime()
     };
+    if (!isFinite(Number(distance)) || distance === null || Math.abs(Number(liveLat)) > 90 || Math.abs(Number(liveLng)) > 180) { setLocationFallback(); return; }
     distance = Math.max(0, Number(distance));
+    formDistance = distance;
     geofenceReverifyRequested = !isInsideGeofence(distance);
-    document.getElementById('liveLatDisplay').value = Number(liveLat).toFixed(8);
-    document.getElementById('liveLongDisplay').value = Number(liveLng).toFixed(8);
+    document.getElementById('liveLatDisplay').value = String(Number(liveLat));
+    document.getElementById('liveLongDisplay').value = String(Number(liveLng));
     document.getElementById('distanceDisplay').value = distance.toFixed(1);
 
     var okBox = document.getElementById('geofenceOkBox');
@@ -2083,9 +2088,11 @@
       reverifyBox.textContent = 'Geofencing Validation: you are ' + distance.toFixed(0) + ' m from the outlet (allowed up to ' + GEOFENCE_MAX_METERS + ' m). You can continue the audit normally.';
       reverifyBox.style.display = geofenceReverifyRequested ? 'block' : 'none';
     }
+    updateDeliveryVisibility();
   }
 
   function setLocationFallback() {
+    formDistance = null;
     geofenceReverifyRequested = true;
     currentLocation = null;
     document.getElementById('liveLatDisplay').value = 'N/A';
@@ -2098,6 +2105,7 @@
       reverifyBox.textContent = 'Geofencing Validation: location is unavailable or permission is off. You can continue the audit normally.';
       reverifyBox.style.display = 'block';
     }
+    updateDeliveryVisibility();
   }
 
   function closeForm() {
@@ -2212,7 +2220,7 @@
     if (shopNameBlock) shopNameBlock.style.display = open ? 'block' : 'none';
     if (bannerBlock) bannerBlock.style.display = open ? 'block' : 'none';
     if (batchBlock) batchBlock.style.display = open ? 'block' : 'none';
-    if (deliveryBlock) deliveryBlock.style.display = open ? 'block' : 'none';
+    updateDeliveryVisibility();
 
     if (closedOrDoesNotExist) {
       var enteredShopName = document.getElementById('enteredShopName');
@@ -2232,6 +2240,13 @@
     } else if (shouldReset !== false) {
       resetOtpApproval();
     }
+  }
+
+  function updateDeliveryVisibility() {
+    var inside = hasValidFormLocation() && isInsideGeofence(formDistance);
+    var pending = document.getElementById('distanceDisplay').value === 'Checking...';
+    document.getElementById('deliveryVerificationBlock').style.display = isOpenShopStatus() && !inside && !pending ? 'block' : 'none';
+    document.getElementById('autoApprovalBox').style.display = isOpenShopStatus() && inside ? 'block' : 'none';
   }
 
   function resetOtpApproval() {
@@ -2259,7 +2274,7 @@
       showUploadProgress('Uploading photos...', 1, 'Do not close the app.');
       runUploadProgressTo(90, 'Saving audit...', geofenceReverifyRequested
         ? 'Photos are being saved with Geofencing Validation.'
-        : 'Banner photo, batch photo and Delivery Code approval are being saved.');
+        : 'Banner photo and batch photo are being saved with automatic approval.');
     } else {
       showUploadProgress('Saving audit...', 1, 'Remarks are being saved.');
       runUploadProgressTo(90, 'Saving audit...', geofenceReverifyRequested
@@ -2346,7 +2361,9 @@
     if (!getPreviewSrc('previewBannerPhoto')) return showErrorAndJump('bannerPhotoError', document.getElementById('blockBannerPhoto'));
     if (!getPreviewSrc('previewBatchPhoto')) return showErrorAndJump('batchPhotoError', document.getElementById('blockBatchPhoto'));
 
+    if (document.getElementById('distanceDisplay').value === 'Checking...') { alert('Please wait for GPS verification.'); return false; }
     if (!hasValidFormLocation()) markLocationForReverification();
+    if (hasValidFormLocation() && isInsideGeofence(formDistance)) return true;
 
     var numberChanged = isNumberChanged();
     var phone = document.getElementById('shopkeeperPhone').value.trim();
@@ -2359,7 +2376,8 @@
   }
 
   function collectPayload() {
-    var numberChanged = isNumberChanged();
+    var requiresOtp = isOpenShopStatus() && !(hasValidFormLocation() && isInsideGeofence(formDistance));
+    var numberChanged = requiresOtp && isNumberChanged();
     return {
       region: login.region,
       loginSmName: login.smName,
@@ -2376,10 +2394,10 @@
       distanceMeters: document.getElementById('distanceDisplay').value || '',
       gpsAccuracyMeters: currentLocation && isFinite(Number(currentLocation.accuracy)) ? Math.round(Number(currentLocation.accuracy) * 10) / 10 : '',
       geofenceReverifyRequested: geofenceReverifyRequested,
-      shopkeeperPhone: document.getElementById('shopkeeperPhone').value.trim(),
+      shopkeeperPhone: requiresOtp ? document.getElementById('shopkeeperPhone').value.trim() : '',
       numberChanged: numberChanged,
-      newShopkeeperPhone: document.getElementById('newShopkeeperPhone').value.trim(),
-      otp: document.getElementById('otpInput').value.trim(),
+      newShopkeeperPhone: requiresOtp ? document.getElementById('newShopkeeperPhone').value.trim() : '',
+      otp: requiresOtp ? document.getElementById('otpInput').value.trim() : '',
       remarks: document.getElementById('remarks').value.trim(),
       photoBanner: getPreviewSrc('previewBannerPhoto'),
       photoBatchBox: getPreviewSrc('previewBatchPhoto'),
@@ -2641,7 +2659,7 @@
     var liveLat = Number(liveLatText);
     var liveLng = Number(liveLngText);
     var distance = Number(distanceText);
-    return isFinite(liveLat) && isFinite(liveLng) && isFinite(distance) && distance >= 0;
+    return isFinite(liveLat) && Math.abs(liveLat) <= 90 && isFinite(liveLng) && Math.abs(liveLng) <= 180 && isFinite(distance) && distance >= 0;
   }
 
   function markLocationForReverification() {
@@ -2661,6 +2679,7 @@
       reverifyBox.textContent = 'Geofencing Validation: location is unavailable or N/A. You can continue the audit normally.';
       reverifyBox.style.display = 'block';
     }
+    updateDeliveryVisibility();
   }
 
   function calcDistance(lat1, lon1, lat2, lon2) {
