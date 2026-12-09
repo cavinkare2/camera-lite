@@ -420,7 +420,7 @@
   .preview {
       width: 100%;
       height: auto;
-      max-height: 360px;
+      max-height: 440px;
       object-fit: contain;
       border-radius: 16px;
       border: 3px solid #dddddd;
@@ -930,7 +930,7 @@
     }
 
     html.phone-ui .preview {
-      max-height: 420px !important;
+      max-height: 500px !important;
     }
 
     html.phone-ui .progress-card {
@@ -1304,8 +1304,8 @@
   var OUTLET_CACHE_MAX_AGE_MS = 6 * 60 * 60 * 1000;
   var DRAFT_KEY = 'outletBatchAuditDraftV12';
   var DRAFT_MAX_AGE_MS = 60 * 60 * 1000;
-  var PHOTO_MAX_SIDE = 640;
-  var PHOTO_JPEG_QUALITY = 0.65;
+  var PHOTO_MAX_SIDE = 1280;
+  var PHOTO_JPEG_QUALITY = 0.85;
   var appConfig = null;
   var login = null;
   var salesmen = [];
@@ -2429,7 +2429,7 @@
     document.getElementById('liteCancel'+k).style.display = 'block';
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Camera API unavailable in this browser context.');
-      var s = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:12,max:15}}});
+      var s = await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960},frameRate:{ideal:12,max:15}}});
       if (generation !== liteGeneration) {s.getTracks().forEach(function(t){t.stop();});return;}
       liteStream=s; liteActive=k;
       var v=document.getElementById('liteVideo'+k);
